@@ -96,6 +96,18 @@ jobs:
             dist/*.zip.sha256
             dist/*-Setup-win-x64.exe
             dist/*-Setup-win-x64.exe.sha256
+      - name: Bind exact corresponding-source candidate to the private compiled artifacts
+        if: github.event.repository.private == true
+        shell: pwsh
+        run: python tools/PrepareCorrespondingSource.py . dist "${{ runner.temp }}/scps-corresponding-source"
+      - name: Upload private corresponding-source candidate (not cleared for public distribution)
+        if: github.event.repository.private == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: scps-corresponding-source-private-review
+          path: ${{ runner.temp }}/scps-corresponding-source
+          retention-days: 7
+          if-no-files-found: error
       - name: Generate per-requirement evidence matrix
         if: always()
         shell: pwsh
