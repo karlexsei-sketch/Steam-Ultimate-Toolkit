@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/private-history-candidate.yml'
       - 'tools/PreparePrivateHistory411.py'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'docs/RELEASE_EVIDENCE.md'
 permissions:
   contents: read
 jobs:
