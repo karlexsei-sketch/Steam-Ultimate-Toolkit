@@ -17,8 +17,8 @@ Existing Microsoft WebView2 SDK dependency. See https://developer.microsoft.com/
 ## SteamKit2 3.5.0
 Ryan Stecker & SteamRE Team; LGPL-2.1-or-later. Source: https://github.com/SteamRE/SteamKit/tree/3.5.0 . License: https://github.com/SteamRE/SteamKit/blob/3.5.0/SteamKit2/SteamKit2/license.txt . See LICENSES/SteamKit2-LGPL-2.1.txt. Restored unmodified via NuGet. The direct status session uses the documented QR sample flow and client protocol.
 
-## QRCoder 1.8.1
-MIT licensed; https://github.com/codebude/QRCoder and https://www.nuget.org/packages/QRCoder/1.8.1 . Restored unmodified via NuGet; QR encoding happens locally.
+## QRCoder 1.9.0
+MIT licensed; https://github.com/codebude/QRCoder and https://www.nuget.org/packages/QRCoder/1.9.0 . Restored unmodified via NuGet; QR encoding happens locally.
 
 Protocol reference for non-Steam activity: https://github.com/DoctorMcKay/node-steam-user/blob/master/components/apps.js . No node-steam-user code or runtime bundled.
 
