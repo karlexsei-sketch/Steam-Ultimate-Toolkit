@@ -1,0 +1,32 @@
+name: Private history privacy review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/private-history-privacy.yml'
+      - 'HistoryPrivacy410.js'
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect reachable history without logging matches
+        run: node HistoryPrivacy410.js "$RUNNER_TEMP/history-review.json"
+      - name: Upload private object references and categories only
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-history-review
+          path: ${{ runner.temp }}/history-review.json
+          retention-days: 7
+          if-no-files-found: error
