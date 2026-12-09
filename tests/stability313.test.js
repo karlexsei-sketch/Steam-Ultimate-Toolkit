@@ -4,7 +4,10 @@ const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
 const store=read('StoreLive222.cs'), helper=read('Store313.cs'), lease=read('LedgerLease313.cs'), files=read('LedgerFiles311.cs'), self=read('SelfTests.cs');
 const checks=[
 ()=>assert.match(store,/Undecorate\(b\)\.TrimStart\(' ','\$'\)/),
-()=>assert.match(store,/shop.Name is "GabeStore" or "KupiKod"/),
+()=>assert.match(store,/if\(!directOnly&&shop.Name=="KupiKod"&&directCandidate is string firstDirect\)/),
+()=>assert.doesNotMatch(store,/shop.Name is "GabeStore" or "KupiKod"/),
+()=>assert.ok(store.indexOf('if(!directOnly&&shop.Name=="KupiKod"&&directCandidate is string firstDirect)')<store.indexOf('if(Store313.MaySearchCatalog(directOnly,allowFallback,rows.Count,url)')),
+()=>assert.match(store,/if\(!directOnly&&rows.Count==0&&allowFallback&&!directTried&&directCandidate is string direct\)\{await Direct\(direct\);if\(rows.Count>0&&string.Equals\(discoveredRoute,direct,StringComparison.Ordinal\)\)problems.Remove\(pendingRoute\);\}/),
 ()=>assert.match(store,/Store313.MaySearchCatalog\(directOnly,allowFallback,rows.Count,url\)/),
 ()=>assert.match(helper,/!directOnly&&allowFallback&&quotes==0&&url!=null/),
 ()=>assert.match(store,/var discovered=Store313.KupiCandidate\(shop,game,raw,app\)/),
