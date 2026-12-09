@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - '.github/workflows/public-stability.yml'
+      - 'SafeReport400.js'
+      - 'tests/safereport400.test.js'
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,5 +30,22 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: public-stability-sanitized
-          if-no-files-found: warn
+          if-no-files-found: error
           path: ${{ runner.temp }}/release-readiness.zip
+
+      - name: Display sanitized per-service and resource results
+        if: always()
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'release-readiness.zip'
+          if (!(Test-Path -LiteralPath $archive)) { throw 'Sanitized report missing' }
+          $folder = Join-Path $env:RUNNER_TEMP 'sanitized-summary'
+          Expand-Archive -LiteralPath $archive -DestinationPath $folder
+          $report = Get-Content -LiteralPath (Join-Path $folder 'safe-report.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          $lines = @('## Public-service diagnostics', '', '| Source | State | Reason codes | Offers | Comparable | ms |', '|---|---|---|---:|---:|---:|')
+          foreach ($r in $report.public) { $lines += "| $($r.source) | $($r.state) | $($r.reasons -join ', ') | $($r.offerCount) | $($r.comparableCount) | $($r.elapsedMs) |" }
+          $lines += @('', '## Isolated tray resource metrics', '', '| Mode | Samples | Average CPU % | Peak CPU % | Peak working set bytes | Private delta bytes | Tree average CPU % |', '|---|---:|---:|---:|---:|---:|---:|')
+          foreach ($r in $report.resources) { $lines += "| $($r.mode) | $($r.samples) | $($r.averageCpuPercent) | $($r.peakCpuPercent) | $($r.peakWorkingSetBytes) | $($r.privateDeltaBytes) | $($r.treeObservedAverageCpuPercent) |" }
+          $lines += @('', 'Resource measurements use an isolated empty profile. Observed process-tree CPU is a lower bound. No live account acceptance is implied.')
+          $lines | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          $lines | Write-Host
