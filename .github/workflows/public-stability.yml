@@ -24,6 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate audit syntax and safe diagnostic fixtures
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'Audit-Windows.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List; throw 'PowerShell syntax validation failed' }
+          node --test tests/safereport400.test.js
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Isolated public probes and tray soak
         shell: pwsh
         run: ./Audit-Windows.ps1 -PublicServices -TraySoak -OutputDirectory "${{ runner.temp }}/release-readiness"
