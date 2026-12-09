@@ -1,0 +1,32 @@
+name: Public service and stability verification
+on:
+  push:
+    paths:
+      - '.github/workflows/public-stability.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Isolated public probes and tray soak
+        shell: pwsh
+        run: ./Audit-Windows.ps1 -PublicServices -TraySoak -OutputDirectory "${{ runner.temp }}/release-readiness"
+      - name: Upload only sanitized diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-stability-sanitized
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/release-readiness.zip
