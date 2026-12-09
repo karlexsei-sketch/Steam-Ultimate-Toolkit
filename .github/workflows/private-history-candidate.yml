@@ -12,6 +12,8 @@ on:
       - 'docs/update-publisher-public.pem'
       - 'tools/SignUpdateChannel.ps1'
       - 'tests/SignUpdateChannel.test.ps1'
+      - 'docs/COPYRIGHT_COMPLIANCE.md'
+      - 'tools/LegalWorkApplicationBaseline.json'
 permissions:
   contents: read
 jobs:
