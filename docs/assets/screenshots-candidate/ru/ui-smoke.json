@@ -1,0 +1,96 @@
+{
+  "pass": true,
+  "stage": "navigation-tray",
+  "pages": [
+    "\u0413\u043B\u0430\u0432\u043D\u0430\u044F",
+    "\u0421\u043A\u0430\u043D\u0435\u0440",
+    "\u0422\u043E\u0440\u0433\u043E\u0432\u044B\u0439 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B",
+    "\u0418\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C PRO",
+    "\u0411\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A\u0430 PRO",
+    "\u0424\u0430\u0440\u043C \u043A\u0430\u0440\u0442\u043E\u0447\u0435\u043A",
+    "\u041D\u0430\u043A\u0440\u0443\u0442\u043A\u0430 \u0447\u0430\u0441\u043E\u0432",
+    "\u0414\u043E\u0441\u0442\u0438\u0436\u0435\u043D\u0438\u044F",
+    "\u041F\u043E\u0432\u044B\u0448\u0435\u043D\u0438\u0435 \u0443\u0440\u043E\u0432\u043D\u044F",
+    "\u0410\u043A\u043A\u0430\u0443\u043D\u0442\u044B",
+    "Steam Cloud",
+    "Steam Workshop",
+    "Steam Server",
+    "\u0424\u0438\u043D\u0430\u043D\u0441\u044B",
+    "Developer Center PRO",
+    "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F",
+    "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"
+  ],
+  "error": null,
+  "version": "4.0.0",
+  "language": "ru",
+  "languageReview": [
+    {
+      "page": 1,
+      "untranslated": []
+    },
+    {
+      "page": 2,
+      "untranslated": []
+    },
+    {
+      "page": 3,
+      "untranslated": []
+    },
+    {
+      "page": 4,
+      "untranslated": []
+    },
+    {
+      "page": 5,
+      "untranslated": []
+    },
+    {
+      "page": 6,
+      "untranslated": []
+    },
+    {
+      "page": 7,
+      "untranslated": []
+    },
+    {
+      "page": 8,
+      "untranslated": []
+    },
+    {
+      "page": 9,
+      "untranslated": []
+    },
+    {
+      "page": 10,
+      "untranslated": []
+    },
+    {
+      "page": 11,
+      "untranslated": []
+    },
+    {
+      "page": 12,
+      "untranslated": []
+    },
+    {
+      "page": 13,
+      "untranslated": []
+    },
+    {
+      "page": 14,
+      "untranslated": []
+    },
+    {
+      "page": 15,
+      "untranslated": []
+    },
+    {
+      "page": 16,
+      "untranslated": []
+    },
+    {
+      "page": 17,
+      "untranslated": []
+    }
+  ]
+}
