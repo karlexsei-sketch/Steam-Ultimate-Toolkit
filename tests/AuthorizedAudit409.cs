@@ -23,8 +23,9 @@ internal static class AuthorizedAudit409
     static bool LoginPage(string? url)=>SteamIdentity142.Trusted(url)&&Uri.TryCreate(url,UriKind.Absolute,out var u)&&u.IdnHost=="store.steampowered.com"&&u.AbsolutePath.TrimEnd('/')=="/login";
     const string Form="""
         const valid=()=>location.origin==='https://store.steampowered.com'&&/^\/login\/?$/.test(location.pathname);
-        const visible=e=>e instanceof HTMLElement&&e.getClientRects().length>0&&!e.disabled&&!e.readOnly&&getComputedStyle(e).visibility==='visible';
-        const forms=()=>[...document.forms].map(f=>({p:[...f.querySelectorAll('input[type=password]')].filter(visible),u:[...f.querySelectorAll('input[type=text],input[type=email],input:not([type])')].filter(visible),b:[...f.querySelectorAll('button[type=submit],button:not([type]),input[type=submit]')].filter(visible)})).filter(x=>x.p.length===1&&x.u.length===1&&x.b.length===1);
+        const shown=e=>e instanceof HTMLElement&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+        const visible=e=>shown(e)&&!e.disabled&&!e.readOnly;
+        const forms=()=>[...document.forms].map(f=>({p:[...f.querySelectorAll('input[type=password]')].filter(visible),u:[...f.querySelectorAll('input[type=text],input[type=email],input:not([type])')].filter(visible),b:[...f.querySelectorAll('button[type=submit],button:not([type]),input[type=submit]')].filter(shown)})).filter(x=>x.p.length===1&&x.u.length===1&&x.b.length===1);
         """;
     static async Task<bool> Bool(CoreWebView2 c,string script,CancellationToken ct)
     {
@@ -70,11 +71,13 @@ internal static class AuthorizedAudit409
                 for(const [field,value] of [[u[0],values[0]],[p[0],values[1]]]){
                     set.call(field,value);field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
                 }
-                if(!valid()||!visible(b[0]))return false;
-                b[0].click();return true;
+                return valid();
                 })()
                 """;
             if(!await Bool(core,script,ct)){Add(n,"login","BLOCKED","FORM_UNCONFIRMED");return null;}
+            // Let the site's own form validation enable submission; never override disabled controls.
+            await Task.Delay(750,ct);
+            if(!LoginPage(core.Source)||!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();if(f.length!==1||!visible(f[0].b[0])||!f[0].u[0].value||!f[0].p[0].value)return false;f[0].b[0].click();return true;})()",ct)){Add(n,"login","BLOCKED","FORM_UNCONFIRMED");return null;}
             until=DateTimeOffset.UtcNow.AddSeconds(65);bool signed=false;
             while(DateTimeOffset.UtcNow<until){
                 ct.ThrowIfCancellationRequested();
