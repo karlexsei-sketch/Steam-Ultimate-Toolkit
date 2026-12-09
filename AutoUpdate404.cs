@@ -31,7 +31,40 @@ TBGAO/gYbDdJadsJxJJNLRxhRbWLsQzNJG/ZxPJ+zEh/dkkTwXWMUnyd1luumf6b
 KKvfitxI7wDdzrQot9j0UgLSKZ2PbFCiOWJVo1VXNVhVAgMBAAE=
 -----END PUBLIC KEY-----
 """;
-    internal static string PublisherFingerprint => PluginCenter260.PublicKeyFingerprint(PublisherPublicKey);
+    internal const string PublisherFingerprint="186FF9CA0159646BE25EDB39DB967592CC9A93686B9BF20D357D83D81BA24231";
+    internal const string PublisherChannel="https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/releases/latest/download/";
+    const string PublisherReleasePath="/karlexsei-sketch/Steam-Ultimate-Toolkit/releases/";
+    static bool IsPublisherRedirect(Uri origin,Uri target)
+    {
+        if(origin.Scheme!=Uri.UriSchemeHttps||origin.Host!="github.com"||!origin.IsDefaultPort||origin.UserInfo.Length!=0||origin.Query.Length!=0||origin.Fragment.Length!=0)return false;
+        string asset=Path.GetFileName(origin.AbsolutePath);
+        if(asset is not ("latest.json" or "release.zip" or "release.sig")||origin.AbsolutePath!=PublisherReleasePath+"latest/download/"+asset)return false;
+        if(!target.IsAbsoluteUri||target.Scheme!=Uri.UriSchemeHttps||!target.IsDefaultPort||target.UserInfo.Length!=0||target.Fragment.Length!=0||target.IsLoopback)return false;
+        if(target.Host is "release-assets.githubusercontent.com" or "objects.githubusercontent.com" or "github-releases.githubusercontent.com")return true;
+        if(target.Host!="github.com"||target.Query.Length!=0)return false;
+        string prefix=PublisherReleasePath+"download/";
+        if(!target.AbsolutePath.StartsWith(prefix,StringComparison.Ordinal))return false;
+        string[] parts=target.AbsolutePath[prefix.Length..].Split('/');
+        return parts.Length==2&&parts[1]==asset&&System.Text.RegularExpressions.Regex.IsMatch(parts[0],@"\Av?[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}(?:-RC[1-9][0-9]{0,8})?\z");
+    }
+    static async Task<HttpResponseMessage> FetchResponse(Uri origin,CancellationToken ct)
+    {
+        var current=origin;
+        for(int hop=0;hop<=3;hop++)
+        {
+            using var request=new HttpRequestMessage(HttpMethod.Get,current);
+            var response=await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct).ConfigureAwait(false);
+            if((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308))return response;
+            try
+            {
+                if(hop==3||response.Headers.Location is not Uri location||!Uri.TryCreate(current,location,out var target)||!IsPublisherRedirect(origin,target))
+                    throw new InvalidDataException("Недопустимое перенаправление канала обновлений.");
+                current=target;
+            }
+            finally{response.Dispose();}
+        }
+        throw new InvalidDataException("Слишком много перенаправлений.");
+    }
     const long MaximumArchive=500_000_000;
     static readonly SemaphoreSlim gate=new(1,1);
     static readonly HttpClient client=new(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){Timeout=System.Threading.Timeout.InfiniteTimeSpan};
@@ -54,8 +87,7 @@ KKvfitxI7wDdzrQot9j0UgLSKZ2PbFCiOWJVo1VXNVhVAgMBAAE=
     internal static void Disable(){LocalState.Write<Settings?>(ConfigFile,null);}
     static async Task Fetch(Uri uri,string path,long limit,CancellationToken ct)
     {
-        using var request=new HttpRequestMessage(HttpMethod.Get,uri);
-        using var response=await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct).ConfigureAwait(false);
+        using var response=await FetchResponse(uri,ct).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         if(response.Content.Headers.ContentLength is long expected&&(expected<=0||expected>limit))throw new InvalidDataException("Недопустимый размер обновления.");
         using var source=await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
@@ -232,6 +264,13 @@ KKvfitxI7wDdzrQot9j0UgLSKZ2PbFCiOWJVo1VXNVhVAgMBAAE=
     }
     internal static void Tests()
     {
+        if(PluginCenter260.PublicKeyFingerprint(PublisherPublicKey)!=PublisherFingerprint)throw new Exception("Publisher key mismatch");
+        var official=new Uri(PublisherChannel+"release.zip");
+        if(!IsPublisherRedirect(official,new Uri("https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/releases/download/v4.0.1-RC1/release.zip"))||
+           !IsPublisherRedirect(official,new Uri("https://release-assets.githubusercontent.com/example?token=test")))throw new Exception("GitHub release redirect");
+        foreach(var badRedirect in new[]{"http://release-assets.githubusercontent.com/a","https://evil.example/a","https://release-assets.githubusercontent.com.evil.example/a","https://github.com/another/project/releases/download/v4.0.1/release.zip","https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/releases/download/v4.0.1/release.sig","https://release-assets.githubusercontent.com:8443/a"})
+            if(IsPublisherRedirect(official,new Uri(badRedirect)))throw new Exception("Unsafe release redirect");
+        if(IsPublisherRedirect(new Uri("https://example.invalid/release.zip"),new Uri("https://release-assets.githubusercontent.com/a")))throw new Exception("Custom channel redirect");
         foreach(var bad in new[]{"http://example.invalid/","https://example.invalid","https://example.invalid/a?x=1","https://example.invalid:8080/","https://localhost/","https://example.invalid/#x",new UriBuilder("https","example.invalid"){UserName="user"}.Uri.AbsoluteUri}){
             // A host root URL may be normalized by Uri to '/'; that canonical form is harmless.
             if(bad=="https://example.invalid")continue;
@@ -262,7 +301,7 @@ public sealed partial class MainWindow
     void UpdateChannel404()
     {
         var p=DetailPanel();Note10(p,"Канал издателя: автоматически проверяется при запуске и раз в 6 часов. Без доверенного ключа и адреса канал отключён. Подписанная версия проходит автономные тесты в отдельном профиле. При включённом автозапуске она запускается при следующем обычном старте; старая версия сохраняется, при неудачном запуске используется она.");
-        var old=AutoUpdate404.Config();var url=new TextBox{Text=old?.BaseUrl??"",Width=620};var fingerprint=new TextBox{Text=old?.Fingerprint??AutoUpdate404.PublisherFingerprint,Width=620};var pem=old?.PublicKey??AutoUpdate404.PublisherPublicKey;var activate=new CheckBox{Content="Активировать проверенные совместимые обновления при следующем запуске",IsChecked=old?.AutoActivate??true,Margin=new Thickness(4)};
+        var old=AutoUpdate404.Config();var url=new TextBox{Text=old?.BaseUrl??AutoUpdate404.PublisherChannel,Width=620};var fingerprint=new TextBox{Text=old?.Fingerprint??AutoUpdate404.PublisherFingerprint,Width=620};var pem=old?.PublicKey??AutoUpdate404.PublisherPublicKey;var activate=new CheckBox{Content="Активировать проверенные совместимые обновления при следующем запуске",IsChecked=old?.AutoActivate??true,Margin=new Thickness(4)};
         Note10(p,"HTTPS-каталог публикации (latest.json, release.zip, release.sig)");p.Children.Add(url);Note10(p,"SHA-256 SPKI открытого ключа из независимого доверенного источника");p.Children.Add(fingerprint);p.Children.Add(activate);
         var info=Text120("");p.Children.Add(info);var w=DetailWindow("Автоматическая проверка обновлений",p,760,460);
         void Refresh(){var s=AutoUpdate404.Last();info.Text=s==null?"Проверка ещё не выполнялась.":$"{s.Status} • {s.Release??"—"} • {s.At.ToLocalTime():g}";}
