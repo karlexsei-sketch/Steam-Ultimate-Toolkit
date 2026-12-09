@@ -13,7 +13,11 @@ try {
  const pro=read('Pro150.cs');assert.match(pro,/SaveBatch\(cc,batch\)/);assert.match(pro,/finally\{try\{FlushMetadata\(\)/);assert.match(pro,/\(loaded\+misses\)%16==0/);
  assert.match(read('LibraryMetadata401.cs'),/OrderByDescending\(x=>x.At\)/);
  assert.match(read('UiState.cs'),/lock\(writeGate\)return PublicCache402.Read/);
- assert.match(read('GlobalAudit400.cs'),/named==games.Length&&games.Length>0/);
+ const live=read('GlobalAudit400.cs');
+ assert.match(live,/if\(!Same\(\)\|\|!verified\)throw new InvalidDataException\("Ownership not verified"\)/);
+ assert.match(live,/named==games\.Length\?"":"PARTIAL: "/);
+ assert.match(live,/ParseStoreExport\(Make\(Array\.Empty<int>\(\)\),verifiedIdentity:true\)\.Count!=0/);
+ assert.match(live,/Unverified empty ownership accepted/);
  assert.match(read('StoreLive222.cs'),/Steam-account\.ru"=>"https:\/\/steam-account\.ru\/oplata\/"/);
  assert.match(read('Store402.cs'),/Товар закончился/);assert.match(read('Store402.cs'),/ParseProduct\(html,game\)/);
 }finally{fs.rmSync(d,{recursive:true,force:true});}

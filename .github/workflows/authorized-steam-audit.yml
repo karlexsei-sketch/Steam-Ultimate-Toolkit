@@ -68,11 +68,25 @@ jobs:
               $rows += @{account=[int]$r.Account;check=[string]$r.Check;state=[string]$r.State;reason=[string]$r.Reason}
             }
             if (@($rows | Group-Object account,check | Where-Object Count -gt 1).Count -ne 0) { throw 'Duplicate rows.' }
-            $required = @('0/isolation') + @(1..4 | ForEach-Object { $slot = $_; @('login','restore','library','wallet','switch') | ForEach-Object { "$slot/$_" } })
+            # Four unfunded accounts: mandatory read-only session scope and independently
+            # reported wallet acceptance. Never promote an unavailable currency to PASS.
+            $required = @('0/isolation') + @(1..4 | ForEach-Object { $slot = $_; @('login','restore','library','switch') | ForEach-Object { "$slot/$_" } })
             $passed = @($rows | Where-Object state -eq 'PASS' | ForEach-Object { "$($_.account)/$($_.check)" })
-            if ($report.completed -and $p.ExitCode -eq 0 -and @($required | Where-Object { $_ -cnotin $passed }).Count -eq 0 -and @($rows | Where-Object state -ne 'PASS').Count -eq 0) { $status = 'READ_ONLY_SCOPE_PASS' }
-            @{schema=1;commit=$env:GITHUB_SHA;scope='Private read-only; not full acceptance';status=$status;completed=$report.completed;results=$rows} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'authorized-safe.json') -Encoding utf8
+            $wallets = @($rows | Where-Object check -eq 'wallet')
+            $expectedBlocked = @($wallets | Where-Object { $_.state -ceq 'BLOCKED' -and $_.reason -ceq 'WALLET_CURRENCY_UNCONFIRMED' })
+            $otherProblems = @($rows | Where-Object { $_.state -cne 'PASS' -and !($_.check -ceq 'wallet' -and $_.state -ceq 'BLOCKED' -and $_.reason -ceq 'WALLET_CURRENCY_UNCONFIRMED') })
+            $walletSlots = @($wallets | ForEach-Object { $_.account } | Sort-Object)
+            $walletCoverage = $wallets.Count -eq 4 -and ($walletSlots -join ',') -ceq '1,2,3,4'
+            if ($report.completed -and $p.ExitCode -eq 0 -and @($required | Where-Object { $_ -cnotin $passed }).Count -eq 0 -and $walletCoverage -and $otherProblems.Count -eq 0) {
+              if ($expectedBlocked.Count -eq 0) { $status = 'READ_ONLY_SCOPE_PASS' }
+              else { $status = 'SESSION_LIBRARY_PASS_WALLET_BLOCKED' }
+            }
+            @{schema=1;commit=$env:GITHUB_SHA;scope='Private read-only; not full acceptance';status=$status;completed=$report.completed;walletBlocked=$expectedBlocked.Count;results=$rows} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'authorized-safe.json') -Encoding utf8
             foreach ($r in $rows) { Write-Host "Account $($r.account): $($r.check) $($r.state) ($($r.reason))" }
+            if ($status -eq 'SESSION_LIBRARY_PASS_WALLET_BLOCKED') {
+              Write-Host '::warning::Session and library checks passed; wallet currency remains unverified on unfunded test accounts. Not full acceptance.'
+            }
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value ("Read-only audit: **"+$status+"**. Wallet currency blocked: "+$expectedBlocked.Count+"/4. This is not full product acceptance.")
           } catch {
             Write-Host 'Authorized audit incomplete; raw diagnostics withheld.'
           } finally {
@@ -81,7 +95,7 @@ jobs:
             if (Test-Path -LiteralPath $raw) { Remove-Item -LiteralPath $raw -Force -ErrorAction SilentlyContinue }
             try { Remove-IsolatedAudit400 $id } catch { $cleanup = $false }
           }
-          if (!$cleanup -or $status -ne 'READ_ONLY_SCOPE_PASS') { exit 1 }
+          if (!$cleanup -or $status -cnotin @('READ_ONLY_SCOPE_PASS','SESSION_LIBRARY_PASS_WALLET_BLOCKED')) { exit 1 }
       - name: Upload allowlisted status only
         if: always()
         uses: actions/upload-artifact@v4
