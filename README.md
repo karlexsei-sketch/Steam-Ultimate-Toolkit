@@ -2,6 +2,8 @@
 
 # Steam Ultimate Toolkit
 
+**Автор проекта / Project author: karlexsei-sketch aka Pzynex**
+
 <p align="center"><strong>Русский / English</strong><br><a href="README.ru.md">Полная русская версия</a> · <a href="#english">English description</a> · <a href="docs/GALLERY.md">Галерея / Gallery</a></p>
 
 ## Вся коллекция Steam — под контролем

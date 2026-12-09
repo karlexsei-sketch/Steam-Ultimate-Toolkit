@@ -12,7 +12,7 @@
 AppId=SteamCardProfitScanner-{#Release}
 AppName=Steam Ultimate Toolkit
 AppVersion={#Release}
-AppPublisher=Steam Ultimate Toolkit contributors
+AppPublisher=karlexsei-sketch aka Pzynex
 DefaultDirName={localappdata}\Programs\SteamCardProfitScanner\{#Release}
 DisableDirPage=yes
 DisableProgramGroupPage=yes

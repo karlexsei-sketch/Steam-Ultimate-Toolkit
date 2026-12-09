@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Authors>karlexsei-sketch aka Pzynex</Authors><Company>karlexsei-sketch aka Pzynex</Company><Product>Steam Ultimate Toolkit</Product>
     <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
     <DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Deterministic>true</Deterministic><PathMap>$(MSBuildProjectDirectory)=/_/SCPS</PathMap><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>
     <Version>4.0.0</Version><InformationalVersion>4.0.0-RC4</InformationalVersion><EnableWindowsTargeting>true</EnableWindowsTargeting><DefaultItemExcludes>$(DefaultItemExcludes);dist/**;tests/**;audit-results-*/**;global-results-*/**</DefaultItemExcludes>

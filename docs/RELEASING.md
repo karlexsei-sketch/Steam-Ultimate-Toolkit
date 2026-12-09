@@ -1,5 +1,7 @@
 # Maintainer release guide / Руководство издателя
 
+Project author and release publisher / Автор проекта и издатель: **karlexsei-sketch aka Pzynex**. Preserve third-party author and license notices in each distribution.
+
 ## Repository preparation / Подготовка
 
 Create a new repository named `Steam-Ultimate-Toolkit`. Keep it private until license and privacy checks, screenshots and acceptance are reviewed. Upload the source tree including hidden `.github`, `.gitignore` and `.gitattributes` entries, not a ZIP as the only tracked source. Preserve the exact source bytes referenced by `CleanSource400.json`. Do not upload your local application profile, build intermediates or diagnostic archives.

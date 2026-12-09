@@ -311,7 +311,7 @@
     },
     {
       "path": "Navigation140.cs",
-      "sha256": "d25c0c8b3b179ecc58b85374f56103f4d4ba5b89a0690429eb1e1fc188df98ed"
+      "sha256": "8a0aebb9cc1590a8b1aa2cde0f1fac1143fc8040760cac5648b1fb9c22414f10"
     },
     {
       "path": "Notification402.cs",
@@ -371,15 +371,15 @@
     },
     {
       "path": "README.md",
-      "sha256": "88b99828815763c15b0f225c0c1d2792fd602da4de9125e7547e4bf4a9ffe4c5"
+      "sha256": "17b2c574fef0759f0560b7f74d0b95f91e52b8eae3d3876c98b7bebce1466d18"
     },
     {
       "path": "README.ru.md",
-      "sha256": "393712215a5f0848f27106a42b658e27e4a3b4b56a9f154f0785724590adba4d"
+      "sha256": "69cb3f0d1d003932d63aa1f6958a012c53c5e1f6e47959b2b600b69d5ad173ca"
     },
     {
       "path": "README_RU.md",
-      "sha256": "8d147fb2fd253ba91a246f3c682db3f9a8c64ae5770ce98f5bc686cdfa8557bb"
+      "sha256": "cb5b5b6d11917d6cb01cc50f5f85eeb6bc18196fbf7c557b1105c50f5384ffef"
     },
     {
       "path": "RELEASE_SIGNING_RU.md",
@@ -459,7 +459,7 @@
     },
     {
       "path": "SteamCardProfitScanner.csproj",
-      "sha256": "5e638d16bb8634ac83c5b684900d8e9bd0680c8bf114d0c3962e5c258f57441d"
+      "sha256": "576f36507a7d15c39686e36be446dc27270d02958fad2f4c63d46fb7cbff9440"
     },
     {
       "path": "SteamCore160.cs",
