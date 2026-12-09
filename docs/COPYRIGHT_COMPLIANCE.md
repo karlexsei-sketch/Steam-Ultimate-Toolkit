@@ -72,3 +72,7 @@ The [Valve SDK Access Agreement](https://partner.steamgames.com/documentation/sd
 ## Source-to-binary evidence
 
 Private Windows CI now creates a Git archive of the exact tracked source revision, checks every archived file against its Git blob hash and binds the resulting archive SHA-256 to the compiled ZIP and installer checksums. The source artifact includes build scripts and existing licenses. This is a private review artifact, not proof of full GPL corresponding source: third-party source, applicable relinking rights, legal compatibility and the separate privacy review must still be resolved before public distribution. It does not collect working-directory files or Git history.
+
+## Self-contained runtime inventory results
+
+[Private inventory run 48430065412](https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/actions/runs/48430065412) succeeded: 17 packages, including Microsoft.NETCore.App.Runtime.win-x64 and Microsoft.WindowsDesktop.App.Runtime.win-x64, both at 10.0.15 (MIT declarations). The original NETCore LICENSE.TXT, THIRD-PARTY-NOTICES.TXT and WindowsDesktop LICENSE are required in the candidate packaging and verified after installation. The existing five original notice pins are retained. The copy stage recognizes exact restored runtime versions from downloadDependencies; a runtime update requires renewed notice review rather than silently accepting changed bytes. The inventory is not proof of legal clearance for the entire combined application. No application source or runtime implementation changed.
