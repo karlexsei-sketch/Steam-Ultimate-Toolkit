@@ -179,6 +179,92 @@ internal static class AuthorizedAudit409
         catch(Exception){Add(n,check,"FAIL","RUNTIME_ERROR");}
         finally{host.Content=null;}
     }
+    static async Task Extra(Window host,int n,string id,CancellationToken ct)
+    {
+        using var web=new WebView2();host.Content=web;
+        string check="inventory";
+        async Task Run(string name,string service,Func<CancellationToken,Task<string>> action)
+        {
+            check=name;
+            if(ct.IsCancellationRequested){Add(n,name,"BLOCKED","TIMEOUT");return;}
+            if(SteamLimits121.IsBlocked(service)){Add(n,name,"BLOCKED","STEAM_COOLDOWN");return;}
+            using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(100));
+            try{Add(n,name,"PASS",await action(timeout.Token));}
+            catch(OperationCanceledException){Add(n,name,"BLOCKED","TIMEOUT");}
+            catch(SteamAccessException){Add(n,name,"BLOCKED","STEAM_ACCESS");}
+            catch(InvalidDataException){Add(n,name,"BLOCKED","LIVE_DATA_UNCONFIRMED");}
+            catch(JsonException){Add(n,name,"BLOCKED","LIVE_DATA_UNCONFIRMED");}
+            catch(Exception){Add(n,name,"FAIL","RUNTIME_ERROR");}
+        }
+        try{
+            var core=await Browser111.Init(web,id).WaitAsync(ct);
+            async Task<JsonElement> ReadJson(string url,Func<string,bool> valid,CancellationToken token){
+                SteamLimits121.ThrowIfBlocked("steamcommunity.com");
+                Browser111.CheckExpected154(await Browser111.Probe154(core,"steamcommunity.com",token)??"",id);
+                await Task.Delay(5000,token);
+                await Browser111.Navigate(core,url,token,recordLimits:true);
+                var source=core.Source;
+                if(!valid(source)||new Uri(source).Query!=new Uri(url).Query)throw new InvalidDataException("Unexpected response route");
+                Browser111.CheckExpected154(await Browser111.CookieIdentity154(core,source,token)??"",id);
+                using var raw=await Browser111.Read(core,"document.querySelector('pre')?.innerText ?? document.body?.innerText ?? ''",token);
+                Browser111.CheckExpected154(await Browser111.CookieIdentity154(core,source,token)??"",id);
+                if(core.Source!=source)throw new InvalidDataException("Response changed");
+                token.ThrowIfCancellationRequested();
+                using var json=JsonDocument.Parse(raw.RootElement.GetString()??"");return json.RootElement.Clone();
+            }
+            await Run("inventory","steamcommunity.com",async token=>{
+                using var parser=new SteamParser();
+                var at=DateTimeOffset.UtcNow;
+                var inv=await parser.Inventory151(id,token,async(cursor,pageToken)=>{
+                    if(cursor!=null&&!cursor.All(char.IsAsciiDigit))throw new InvalidDataException("Invalid inventory cursor");
+                    string url=$"https://steamcommunity.com/inventory/{id}/753/6?l=english&count=2000"+(cursor==null?"":"&start_assetid="+cursor);
+                    return await ReadJson(url,source=>SteamWebPages.InventoryJson(source,id,753),pageToken);
+                },forceRefresh:true,appId:753);
+                if(inv.At<at)throw new InvalidDataException("Stale snapshot");
+                return inv.Rows.Length==0?"EMPTY_INVENTORY_VERIFIED":"INVENTORY_VERIFIED";
+            });
+            check="achievements";
+            if(ct.IsCancellationRequested||SteamLimits121.IsBlocked("store.steampowered.com")||SteamLimits121.IsBlocked("steamcommunity.com"))Add(n,check,"BLOCKED",ct.IsCancellationRequested?"TIMEOUT":"STEAM_COOLDOWN");
+            else{
+                using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);
+                limit.CancelAfter(TimeSpan.FromSeconds(110));
+                try{
+                    var owned=await Browser111.OwnedStore400(core,id,limit.Token);
+                    if(owned.Count==0)Add(n,check,"BLOCKED","NO_OWNED_GAMES");
+                    else{
+                        var games=owned.Select(app=>new OwnedGame111(app,"Verified ownership")).ToArray();
+                        var candidates=GlobalAudit400.AchievementCandidates(games,new Dictionary<int,decimal?>());
+                        bool confirmed=false;
+                        foreach(var appId in candidates){
+                            SteamLimits121.ThrowIfBlocked("steamcommunity.com");
+                            await Task.Delay(3000,limit.Token);
+                            try{var progress=await Achievement303.BrowserProgress(core,id,appId,limit.Token);
+                                if(progress.Total>0&&progress.Earned>=0&&progress.Earned<=progress.Total){confirmed=true;break;}
+                            }catch(InvalidDataException){}
+                        }
+                        Add(n,check,confirmed?"PASS":"BLOCKED",confirmed?"ACHIEVEMENTS_VERIFIED":"NO_VERIFIED_ACHIEVEMENTS");
+                    }
+                }catch(OperationCanceledException){Add(n,check,"BLOCKED","TIMEOUT");}
+                catch(SteamAccessException){Add(n,check,"BLOCKED","STEAM_ACCESS");}
+                catch(InvalidDataException){Add(n,check,"BLOCKED","LIVE_DATA_UNCONFIRMED");}
+                catch(JsonException){Add(n,check,"BLOCKED","LIVE_DATA_UNCONFIRMED");}
+                catch(Exception){Add(n,check,"FAIL","RUNTIME_ERROR");}
+            }
+            // Public quotation in an explicitly selected currency, not the wallet currency.
+            // Exactly one account slot runs this probe; no order is submitted.
+            if(n==1)await Run("market","steamcommunity.com",async token=>{
+                using var parser=new SteamParser();
+                var book=await parser.OrderDepth280("Mann Co. Supply Crate Key","US","USD",1,token,440,
+                    authenticatedRead:async(url,t)=>JsonDocument.Parse((await ReadJson(url,source=>Browser111.Page(source,"steamcommunity.com","/market/orderbook"),t)).GetRawText()));
+                if(book.Top.Currency!="USD"||book.Bids.Length==0||book.Asks.Length==0)throw new InvalidDataException("Unconfirmed order book");
+                return "EXPLICIT_USD_BOOK_VERIFIED";
+            });
+        }catch(OperationCanceledException){if(!Rows.Any(r=>r.Account==n&&r.Check==check))Add(n,check,"BLOCKED","TIMEOUT");}
+        catch(SteamAccessException){if(!Rows.Any(r=>r.Account==n&&r.Check==check))Add(n,check,"BLOCKED","STEAM_ACCESS");}
+        catch(Exception){if(!Rows.Any(r=>r.Account==n&&r.Check==check))Add(n,check,"FAIL","RUNTIME_ERROR");}
+        finally{host.Content=null;}
+    }
     [STAThread] public static void Main(string[] args)
     {
         var credentials=Enumerable.Range(1,4).ToDictionary(n=>n,Take);
@@ -190,7 +276,7 @@ internal static class AuthorizedAudit409
             var host=new Window{Title="Private CI Steam audit",Width=1000,Height=800,ShowInTaskbar=false};
             app.DispatcherUnhandledException+=(_,e)=>{e.Handled=true;Add(0,"runner","FAIL","RUNTIME_ERROR");app.Shutdown(1);};
             host.Loaded+=async(_,_)=>{
-                using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(18));var ct=timeout.Token;
+                using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(28));var ct=timeout.Token;
                 try{
                     var signed=new Dictionary<int,string>();
                     bool restricted=false;
@@ -229,6 +315,10 @@ internal static class AuthorizedAudit409
                                 await Restore(host,account.Key,account.Value,switchTimeout.Token,false);
                             }
                         }
+                    }
+                    // Preserve the previously accepted session checks before additional network probes.
+                    if(distinct){
+                        foreach(var account in signed)await Extra(host,account.Key,account.Value,ct);
                     }
                     complete=true;
                 }catch(Exception){Add(0,"runner","FAIL","RUNTIME_ERROR");}

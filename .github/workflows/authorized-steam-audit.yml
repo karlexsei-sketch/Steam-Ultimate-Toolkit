@@ -15,7 +15,7 @@ jobs:
   authorized:
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,14 +54,14 @@ jobs:
           try {
             $p = Start-Process -FilePath $exe -ArgumentList @($id, ('"'+$raw+'"')) -PassThru
             foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$null,'Process') }
-            if (!$p.WaitForExit(1140000)) { throw 'Audit timed out.' }
+            if (!$p.WaitForExit(1740000)) { throw 'Audit timed out.' }
             if (!(Test-Path -LiteralPath $raw)) { throw 'No audit marker.' }
             $report = Get-Content -LiteralPath $raw -Raw -Encoding UTF8 | ConvertFrom-Json
-            $checks = @('login','restore','switch','library','wallet','isolation','runner')
+            $checks = @('login','restore','switch','library','wallet','isolation','runner','inventory','achievements','market')
             $states = @('PASS','PARTIAL','BLOCKED','FAIL')
-            $reasons = @('MISSING_SECRET','LOGIN_FORM_CHANGED','LOGIN_TEXT_CHANGED','PASSWORD_TEXT_CHANGED','SITE_SUBMIT_DISABLED','WALLET_FIELDS_ABSENT','WALLET_BALANCE_ABSENT','WALLET_CURRENCY_UNCONFIRMED','WALLET_PARSE_UNCONFIRMED','INPUT_FOCUS_UNCONFIRMED','INPUT_NOT_RETAINED','CREDENTIALS_REJECTED','STEAM_LOGIN_RESTRICTED','LOGIN_FORM_NOT_FOUND','FORM_INPUT_UNCONFIRMED','SUBMIT_NOT_READY','SUBMIT_UNCONFIRMED','STORE_ONLY','COMMUNITY_ONLY','EMPTY_LIBRARY_CONFIRMED','EXPORT_UNCONFIRMED','FORM_UNCONFIRMED','STEAM_COOLDOWN','GUARD_OR_CHALLENGE','LOGIN_UNCONFIRMED','IDENTITY_UNCONFIRMED','BOTH_HOSTS','ONE_HOST','TIMEOUT','STEAM_ACCESS','RUNTIME_ERROR','STORE_UNCONFIRMED','OWNERSHIP_VERIFIED','EMPTY_OR_UNCONFIRMED','WALLET_VERIFIED','WALLET_UNCONFIRMED','DISTINCT_PROFILES','PARTIAL_DISTINCT_PROFILES','SAME_IDENTITY_OR_PROFILE','TWO_IDENTITIES_REQUIRED')
+            $reasons = @('MISSING_SECRET','LIVE_DATA_UNCONFIRMED','EMPTY_INVENTORY_VERIFIED','INVENTORY_VERIFIED','NO_OWNED_GAMES','ACHIEVEMENTS_VERIFIED','NO_VERIFIED_ACHIEVEMENTS','EXPLICIT_USD_BOOK_VERIFIED','LOGIN_FORM_CHANGED','LOGIN_TEXT_CHANGED','PASSWORD_TEXT_CHANGED','SITE_SUBMIT_DISABLED','WALLET_FIELDS_ABSENT','WALLET_BALANCE_ABSENT','WALLET_CURRENCY_UNCONFIRMED','WALLET_PARSE_UNCONFIRMED','INPUT_FOCUS_UNCONFIRMED','INPUT_NOT_RETAINED','CREDENTIALS_REJECTED','STEAM_LOGIN_RESTRICTED','LOGIN_FORM_NOT_FOUND','FORM_INPUT_UNCONFIRMED','SUBMIT_NOT_READY','SUBMIT_UNCONFIRMED','STORE_ONLY','COMMUNITY_ONLY','EMPTY_LIBRARY_CONFIRMED','EXPORT_UNCONFIRMED','FORM_UNCONFIRMED','STEAM_COOLDOWN','GUARD_OR_CHALLENGE','LOGIN_UNCONFIRMED','IDENTITY_UNCONFIRMED','BOTH_HOSTS','ONE_HOST','TIMEOUT','STEAM_ACCESS','RUNTIME_ERROR','STORE_UNCONFIRMED','OWNERSHIP_VERIFIED','EMPTY_OR_UNCONFIRMED','WALLET_VERIFIED','WALLET_UNCONFIRMED','DISTINCT_PROFILES','PARTIAL_DISTINCT_PROFILES','SAME_IDENTITY_OR_PROFILE','TWO_IDENTITIES_REQUIRED')
             $rows = @()
-            if ($report.schema -ne 1 -or $report.completed -isnot [bool] -or @($report.results).Count -gt 30) { throw 'Invalid marker.' }
+            if ($report.schema -ne 1 -or $report.completed -isnot [bool] -or @($report.results).Count -gt 40) { throw 'Invalid marker.' }
             foreach ($r in $report.results) {
               if ($r.Account -isnot [long] -and $r.Account -isnot [int]) { throw 'Invalid slot.' }
               if ($r.Account -notin @(0,1,2,3,4) -or $r.Check -cnotin $checks -or $r.State -cnotin $states -or $r.Reason -cnotin $reasons) { throw 'Invalid row.' }
@@ -74,16 +74,23 @@ jobs:
             $passed = @($rows | Where-Object state -eq 'PASS' | ForEach-Object { "$($_.account)/$($_.check)" })
             $wallets = @($rows | Where-Object check -eq 'wallet')
             $expectedBlocked = @($wallets | Where-Object { $_.state -ceq 'BLOCKED' -and $_.reason -ceq 'WALLET_CURRENCY_UNCONFIRMED' })
-            $otherProblems = @($rows | Where-Object { $_.state -cne 'PASS' -and !($_.check -ceq 'wallet' -and $_.state -ceq 'BLOCKED' -and $_.reason -ceq 'WALLET_CURRENCY_UNCONFIRMED') })
+            $extra = @($rows | Where-Object { $_.check -cin @('inventory','achievements','market') })
+            $extraRequired = @('1/market') + @(1..4 | ForEach-Object { $slot = $_; "$slot/inventory"; "$slot/achievements" })
+            $extraObserved = @($extra | ForEach-Object { "$($_.account)/$($_.check)" })
+            $extraCoverage = $extra.Count -eq 9 -and @($extraRequired | Where-Object { $_ -cnotin $extraObserved }).Count -eq 0
+            $extraBlocked = @($extra | Where-Object state -ceq 'BLOCKED')
+            $otherProblems = @($rows | Where-Object { $_.state -cne 'PASS' -and !($_.check -ceq 'wallet' -and $_.state -ceq 'BLOCKED' -and $_.reason -ceq 'WALLET_CURRENCY_UNCONFIRMED') -and !($_.check -cin @('inventory','achievements','market') -and $_.state -ceq 'BLOCKED' -and $_.reason -cin @('NO_OWNED_GAMES','NO_VERIFIED_ACHIEVEMENTS','LIVE_DATA_UNCONFIRMED','STEAM_ACCESS','STEAM_COOLDOWN','TIMEOUT')) })
             $walletSlots = @($wallets | ForEach-Object { $_.account } | Sort-Object)
             $walletCoverage = $wallets.Count -eq 4 -and ($walletSlots -join ',') -ceq '1,2,3,4'
-            if ($report.completed -and $p.ExitCode -eq 0 -and @($required | Where-Object { $_ -cnotin $passed }).Count -eq 0 -and $walletCoverage -and $otherProblems.Count -eq 0) {
-              if ($expectedBlocked.Count -eq 0) { $status = 'READ_ONLY_SCOPE_PASS' }
+            if ($report.completed -and $p.ExitCode -eq 0 -and @($required | Where-Object { $_ -cnotin $passed }).Count -eq 0 -and $walletCoverage -and $extraCoverage -and $otherProblems.Count -eq 0) {
+              if ($extraBlocked.Count -gt 0) { $status = 'SESSION_LIBRARY_PASS_EXTENDED_BLOCKED' }
+              elseif ($expectedBlocked.Count -eq 0) { $status = 'READ_ONLY_SCOPE_PASS' }
               else { $status = 'SESSION_LIBRARY_PASS_WALLET_BLOCKED' }
             }
-            @{schema=1;commit=$env:GITHUB_SHA;scope='Private read-only; not full acceptance';status=$status;completed=$report.completed;walletBlocked=$expectedBlocked.Count;results=$rows} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'authorized-safe.json') -Encoding utf8
+            @{schema=1;commit=$env:GITHUB_SHA;scope='Private read-only; not full acceptance';status=$status;completed=$report.completed;walletBlocked=$expectedBlocked.Count;extendedBlocked=$extraBlocked.Count;results=$rows} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'authorized-safe.json') -Encoding utf8
             foreach ($r in $rows) { Write-Host "Account $($r.account): $($r.check) $($r.state) ($($r.reason))" }
-            if ($status -eq 'SESSION_LIBRARY_PASS_WALLET_BLOCKED') {
+            if ($extraBlocked.Count -gt 0) { Write-Host '::warning::Extended network checks remain blocked; see individual results. Not full acceptance.' }
+            if ($expectedBlocked.Count -gt 0) {
               Write-Host '::warning::Session and library checks passed; wallet currency remains unverified on unfunded test accounts. Not full acceptance.'
             }
             Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value ("Read-only audit: **"+$status+"**. Wallet currency blocked: "+$expectedBlocked.Count+"/4. This is not full product acceptance.")
@@ -95,7 +102,7 @@ jobs:
             if (Test-Path -LiteralPath $raw) { Remove-Item -LiteralPath $raw -Force -ErrorAction SilentlyContinue }
             try { Remove-IsolatedAudit400 $id } catch { $cleanup = $false }
           }
-          if (!$cleanup -or $status -cnotin @('READ_ONLY_SCOPE_PASS','SESSION_LIBRARY_PASS_WALLET_BLOCKED')) { exit 1 }
+          if (!$cleanup -or $status -cnotin @('READ_ONLY_SCOPE_PASS','SESSION_LIBRARY_PASS_WALLET_BLOCKED','SESSION_LIBRARY_PASS_EXTENDED_BLOCKED')) { exit 1 }
       - name: Upload allowlisted status only
         if: always()
         uses: actions/upload-artifact@v4
