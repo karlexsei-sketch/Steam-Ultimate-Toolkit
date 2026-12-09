@@ -1,0 +1,43 @@
+name: Private SteamKit corresponding source review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/private-steamkit-source.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: SteamRE/SteamKit
+          ref: 49387aec55c24104946af7a7b160148358e538b4
+          path: steamkit
+          submodules: recursive
+          persist-credentials: false
+      - name: Verify source revisions and assemble source review files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C steamkit rev-parse HEAD)" = '49387aec55c24104946af7a7b160148358e538b4'
+          test "$(git -C steamkit rev-parse HEAD^{tree})" = '2584afc5f063402c68bf10a3ae2cc120ed4c9229'
+          test "$(git -C steamkit/Resources/Protobufs rev-parse HEAD)" = '89b77382edac5f747bfc196c2edf8996a7fe92bc'
+          test -z "$(git -C steamkit status --porcelain --untracked-files=no)"
+          test -z "$(git -C steamkit/Resources/Protobufs status --porcelain --untracked-files=no)"
+          mkdir -p "$RUNNER_TEMP/steamkit-source-review"
+          cd "$RUNNER_TEMP/steamkit-source-review"
+          git -C "$GITHUB_WORKSPACE/steamkit" archive --format=zip --prefix=SteamKit-3.5.0/ -o "$PWD/SteamKit-3.5.0.zip" HEAD
+          git -C "$GITHUB_WORKSPACE/steamkit/Resources/Protobufs" archive --format=zip --prefix=SteamKit-3.5.0/Resources/Protobufs/ -o "$PWD/SteamKit-Protobufs-pinned.zip" HEAD
+          sha256sum ./*.zip > SHA256SUMS.txt
+          printf '%s\n' 'Private review only. SteamKit2 3.5.0 source tag 49387aec55c24104946af7a7b160148358e538b4; Protobufs submodule 89b77382edac5f747bfc196c2edf8996a7fe92bc.' 'Verify actual NuGet build provenance, submodule rights and LGPL replacement/relinking obligations before any publication. No redistribution clearance is asserted.' > SOURCE-REVIEW.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamkit-3.5.0-source-private-review
+          path: ${{ runner.temp }}/steamkit-source-review
+          retention-days: 7
+          if-no-files-found: error
