@@ -61,24 +61,15 @@ internal static class AuthorizedAudit409
                 await Task.Delay(1000,ct);
             }
             if(!ready||!LoginPage(core.Source)){Add(n,"login","BLOCKED","LOGIN_FORM_NOT_FOUND");return null;}
-            // JSON encoding prevents script injection by credential text. Origin and form are rechecked inside script.
-            var values=JsonSerializer.Serialize(new[]{cred.Login,cred.Secret});
-            var script="(()=>{"+Form+"""
-                if(!valid())return false;
-                const f=forms();if(f.length!==1)return false;
-                const {u,p,b}=f[0];
-                const values=
-                """+values+"""
-                ;
-                const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
-                if(!set)return false;
-                for(const [field,value] of [[u[0],values[0]],[p[0],values[1]]]){
-                    set.call(field,value);field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
-                }
-                return valid();
-                })()
-                """;
-            if(!await Bool(core,script,ct)){Add(n,"login","BLOCKED","FORM_INPUT_UNCONFIRMED");return null;}
+            // Use browser input rather than assigning React-controlled DOM values.
+            // Only an empty, focused field on the confirmed first-party login page.
+            foreach(var field in new[]{"u","p"}){
+                if(!LoginPage(core.Source)||await Bool(core,Challenge,ct)){Add(n,"login","BLOCKED","GUARD_OR_CHALLENGE");return null;}
+                if(!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();if(f.length!==1)return false;const e=f[0]."+field+"[0];if(e.value)return false;e.focus();return document.activeElement===e;})()",ct)){Add(n,"login","BLOCKED","INPUT_FOCUS_UNCONFIRMED");return null;}
+                if(!LoginPage(core.Source)){Add(n,"login","BLOCKED","FORM_INPUT_UNCONFIRMED");return null;}
+                await core.CallDevToolsProtocolMethodAsync("Input.insertText",JsonSerializer.Serialize(new{text=field=="u"?cred.Login:cred.Secret})).WaitAsync(TimeSpan.FromSeconds(10),ct);
+                if(!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();return f.length===1&&!!f[0]."+field+"[0].value;})()",ct)){Add(n,"login","BLOCKED","INPUT_NOT_RETAINED");return null;}
+            }
             // Let the site's own form validation enable submission; never override disabled controls.
             until=DateTimeOffset.UtcNow.AddSeconds(20);
             bool enabled=false;
@@ -100,7 +91,15 @@ internal static class AuthorizedAudit409
                 if(!LoginPage(core.Source)&&SteamIdentity142.Trusted(core.Source)&&await Browser111.ReadIdentity154(core,ct)!=null){signed=true;break;}
                 await Task.Delay(1000,ct);
             }
-            if(!signed){Add(n,"login","BLOCKED","LOGIN_UNCONFIRMED");return null;}
+            if(!signed){
+                string reason="LOGIN_UNCONFIRMED";
+                if(LoginPage(core.Source)){
+                    if(await Bool(core,Challenge,ct))reason="GUARD_OR_CHALLENGE";
+                    else if(await Bool(core,"(()=>/incorrect (?:account name|password)|password is incorrect|invalid password|incorrect login|check your password/i.test(document.body?.innerText||''))()",ct))reason="CREDENTIALS_REJECTED";
+                    else if(await Bool(core,"(()=>/too many (?:login|sign.in|attempts)|try again later/i.test(document.body?.innerText||''))()",ct))reason="STEAM_LOGIN_RESTRICTED";
+                }
+                Add(n,"login","BLOCKED",reason);return null;
+            }
             var store=await Browser111.Probe154(core,"store.steampowered.com",ct);
             var community=await Browser111.Probe154(core,"steamcommunity.com",ct);
             var id=store??community;
