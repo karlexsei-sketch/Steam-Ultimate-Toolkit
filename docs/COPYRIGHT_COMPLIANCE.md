@@ -35,3 +35,9 @@ No additional permission was requested, no original code was removed, and no new
 - [Valve guidance on open-source distribution](https://partner.steamgames.com/doc/sdk/uploading/distributing_opensource)
 - [Steamworks.NET.MonoGame package](https://www.nuget.org/packages/Steamworks.NET.MonoGame/2026.6.12)
 - [Microsoft WebView2 distribution guidance](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
+
+## Dependency evidence collection
+
+The private dependency license inventory workflow restores the Windows x64 self-contained dependency graph and records exact package versions, declared licenses, copyright metadata and copies of readable license/notice files with SHA-256 hashes. Its artifact is for review only. Package metadata is not proof of redistribution rights; match the inventory against the final archive, review the actual license texts and investigate missing notices or proprietary binaries. Valve's Steamworks documentation explicitly warns about GPL and Steamworks SDK compatibility for distribution via Steam; this is a serious issue requiring separate analysis for GitHub distribution as well. Microsoft documents WebView2 deployment, but deployment guidance does not establish GPL compatibility. Neither issue is marked resolved.
+
+The repository stays private until the owner authorizes applicable licensing and the remaining rights issues are resolved. No permission request, deletion, or change of top-level license is made here.

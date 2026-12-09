@@ -1,0 +1,38 @@
+name: Private dependency license inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/private-license-inventory.yml'
+      - 'tools/InventoryDependencyLicenses.py'
+      - 'SteamCardProfitScanner.csproj'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.event.repository.private == true
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore exact Windows x64 dependency graph
+        shell: pwsh
+        run: dotnet restore SteamCardProfitScanner.csproj -r win-x64 -p:SelfContained=true
+      - name: Extract package metadata and original notice bytes for private review
+        shell: pwsh
+        run: python tools/InventoryDependencyLicenses.py obj/project.assets.json "${{ runner.temp }}/dependency-license-review"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-dependency-license-review
+          path: ${{ runner.temp }}/dependency-license-review
+          retention-days: 7
+          if-no-files-found: error
