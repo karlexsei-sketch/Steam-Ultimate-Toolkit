@@ -8,6 +8,8 @@ on:
       - 'tools/PreparePrivateHistory411.py'
       - 'THIRD_PARTY_NOTICES.md'
       - 'docs/RELEASE_EVIDENCE.md'
+      - 'CleanSource400.json'
+      - 'docs/update-publisher-public.pem'
 permissions:
   contents: read
 jobs:
