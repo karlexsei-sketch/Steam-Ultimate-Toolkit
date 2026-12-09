@@ -1,0 +1,57 @@
+name: Private bilingual screenshot review
+on:
+  workflow_run:
+    workflows: ["Windows audit and offline regression"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: github.event.repository.private == true && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Verify requested screenshot capture
+        id: request
+        shell: bash
+        run: |
+          subject="$(git log -1 --format=%s)"
+          if [[ "$subject" == "[screenshots]"* ]]; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "requested=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.request.outputs.requested == 'true'
+        with:
+          name: scps-isolated-ui-screenshots
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/ui-review
+      - name: Stage images for private visual review, never main
+        if: steps.request.outputs.requested == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="ui-review-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git checkout -b "$branch"
+          for lang in ru en; do
+            source="$RUNNER_TEMP/ui-review/$lang"
+            target="docs/assets/screenshots-candidate/$lang"
+            test "$(find "$source" -maxdepth 1 -type f -name 'screen-*.png' | wc -l)" -eq 17
+            mkdir -p "$target"
+            for number in $(seq -w 1 17); do
+              test -f "$source/screen-$number.png"
+              cp "$source/screen-$number.png" "$target/"
+            done
+            cp "$source/ui-smoke.json" "$target/"
+          done
+          git add -- docs/assets/screenshots-candidate
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Stage isolated bilingual screenshot candidates"
+          git push origin "HEAD:refs/heads/$branch"

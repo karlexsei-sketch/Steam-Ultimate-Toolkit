@@ -109,36 +109,3 @@ jobs:
           if-no-files-found: warn
           path: |
             ${{ runner.temp }}/scps-audit.zip
-
-  stage-screenshot-review:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true && startsWith(github.event.head_commit.message, '[screenshots]')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: scps-isolated-ui-screenshots
-          path: ${{ runner.temp }}/ui-review
-      - name: Stage exact images for private visual review, never main
-        shell: bash
-        run: |
-          set -euo pipefail
-          branch="ui-review-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          git checkout -b "$branch"
-          for lang in ru en; do
-            source="$RUNNER_TEMP/ui-review/$lang"
-            target="docs/assets/screenshots-candidate/$lang"
-            test "$(find "$source" -maxdepth 1 -type f -name 'screen-*.png' | wc -l)" -eq 17
-            mkdir -p "$target"
-            for number in $(seq -w 1 17); do
-              test -f "$source/screen-$number.png"
-              cp "$source/screen-$number.png" "$target/"
-            done
-            cp "$source/ui-smoke.json" "$target/"
-          done
-          git add -- docs/assets/screenshots-candidate
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Stage isolated bilingual screenshot candidates"
-          git push origin "HEAD:refs/heads/$branch"
