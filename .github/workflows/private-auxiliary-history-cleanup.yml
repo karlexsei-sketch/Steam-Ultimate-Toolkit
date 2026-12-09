@@ -1,0 +1,81 @@
+name: Private auxiliary history cleanup
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/private-auxiliary-history-cleanup.yml'
+permissions:
+  contents: read
+concurrency:
+  group: private-auxiliary-history-cleanup
+  cancel-in-progress: false
+jobs:
+  sanitize:
+    if: github.event.repository.private == true && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preserve and anonymize the two auxiliary UI review histories
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, re, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          import PreparePrivateHistory411 as history
+          expected = {
+              'ui-review-48418499083-1': '028b80d5caa87867b3cf42b4ee16966f926414d3',
+              'ui-review-48421702033-1': 'f187d424a39b4c69d7ece3e3ca3f7df47eca98a2',
+          }
+          report = {'schema': 1, 'status': 'INCOMPLETE', 'branches': []}
+          path = Path(os.environ['RUNNER_TEMP']) / 'auxiliary-history-cleanup.json'
+          try:
+              original_attempt = os.environ['GITHUB_RUN_ATTEMPT']
+              plans = []
+              for i, (branch, old) in enumerate(expected.items(), 1):
+                  ref = 'refs/heads/' + branch
+                  remote = history.git('ls-remote', '--heads', 'origin', ref).decode().split()
+                  if remote != [old, ref]:
+                      raise ValueError('Source ref changed; no overwrite')
+                  os.environ['GITHUB_SHA'] = old
+                  os.environ['GITHUB_RUN_ATTEMPT'] = original_attempt + '0' + str(i)
+                  result = history.candidate()
+                  if result['status'] != 'CANDIDATE_STAGED_PRIVATE' or result['unresolved']:
+                      raise ValueError('Unverified authors')
+                  new = result['candidate']
+                  if history.git('rev-parse', old+'^{tree}') != history.git('rev-parse', new+'^{tree}'):
+                      raise ValueError('Tree changed')
+                  for line in history.git('log', '--format=%ae%n%ce', new).decode().splitlines():
+                      if not re.fullmatch(r'[0-9]+\+[A-Za-z0-9-]+(?:\[bot\])?@users\.noreply\.github\.com', line):
+                          raise ValueError('Unexpected commit email')
+                  plans.append((ref, old, new))
+                  report['branches'].append({'branch': branch, 'source': old, 'candidate': new,
+                      'commits': result['commits'], 'signatures_removed': result['signatures_removed']})
+              # Both candidates must pass first. Atomically replace only these exact old refs.
+              history.git('push', '--atomic', *['--force-with-lease='+ref+':'+old for ref, old, new in plans],
+                          'origin', *[new+':'+ref for ref, old, new in plans])
+              for ref, old, new in plans:
+                  if history.git('ls-remote', '--heads', 'origin', ref).decode().split() != [new, ref]:
+                      raise ValueError('Remote verification failed')
+              report['status'] = 'PASS'
+          finally:
+              path.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
+              print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auxiliary-history-cleanup
+          path: ${{ runner.temp }}/auxiliary-history-cleanup.json
+          retention-days: 7
+          if-no-files-found: error
