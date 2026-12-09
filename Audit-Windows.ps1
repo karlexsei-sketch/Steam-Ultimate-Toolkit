@@ -45,6 +45,12 @@ function Read-SharedAuditJson($Path) {
     $stream=[IO.File]::Open($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,$share)
     try { $reader=[IO.StreamReader]::new($stream,[Text.Encoding]::UTF8,$true);try { return ($reader.ReadToEnd() | ConvertFrom-Json) } finally { $reader.Dispose() } } finally { $stream.Dispose() }
 }
+function Get-OfflineCheckpoint($Root) {
+    if(!(Test-Path -LiteralPath $Root)){return $null}
+    $latest=Get-ChildItem -LiteralPath $Root -File -Filter 'offline-progress-*.json' | Where-Object {$_.Name -cmatch '^offline-progress-[0-9]{3,6}\.json$'} | Sort-Object Name -Descending | Select-Object -First 1
+    if($latest){return $latest.FullName}
+    return $null
+}
 function Run-AppAudit($Exe,$Mode,$Marker,$TimeoutSeconds) {
     $id=[guid]::NewGuid().ToString('N');$root=Join-Path ([IO.Path]::GetTempPath()) ('SCPS-audit-'+$id)
     if(Test-Path -LiteralPath $root){Add-Result $Mode 'FAIL' 'Audit root already exists.';return}
@@ -57,8 +63,8 @@ function Run-AppAudit($Exe,$Mode,$Marker,$TimeoutSeconds) {
             $left=[math]::Max(0,[math]::Ceiling($TimeoutSeconds-$clock.Elapsed.TotalSeconds));$percent=[math]::Min(99,[math]::Floor(100*$clock.Elapsed.TotalSeconds/$TimeoutSeconds))
             $progressText="Timeout in ${left}s (not an estimate of test progress)"
             if($Mode -eq '--audit-offline') {
-                $partial=Join-Path $root 'offline-groups.json'
-                if(Test-Path -LiteralPath $partial){try{$probe=Read-SharedAuditJson $partial;$count=@($probe).Count;$failed=@($probe | Where-Object {!$_.pass}).Count;$percent=[math]::Min(100,[math]::Floor(100*$count/[math]::Max(1,$offlineExpected)));$progressText="$count/$offlineExpected groups; errors: $failed; timeout in ${left}s"}catch{}}
+                $partial=Get-OfflineCheckpoint $root
+                if($partial){try{$probe=Read-SharedAuditJson $partial;$count=@($probe).Count;$failed=@($probe | Where-Object {!$_.pass}).Count;$percent=[math]::Min(100,[math]::Floor(100*$count/[math]::Max(1,$offlineExpected)));$progressText="$count/$offlineExpected groups; errors: $failed; timeout in ${left}s"}catch{}}
             }
             if($Mode -eq '--audit-tray') {
                 $partial=Join-Path $root ($Marker -replace '\.json$','-progress.json')
@@ -85,9 +91,11 @@ function Run-AppAudit($Exe,$Mode,$Marker,$TimeoutSeconds) {
         }else{
             $groups=Join-Path $root 'offline-groups.json'
             $offlineRows=@()
-            if (Test-Path -LiteralPath $groups) {
-                Copy-Item -LiteralPath $groups -Destination (Join-Path $OutputDirectory 'offline-groups.json') -Force
-                $offlineRows=@(Read-SharedAuditJson $groups)
+            $finalGroupsPresent=Test-Path -LiteralPath $groups
+            $evidence=if($finalGroupsPresent){$groups}else{Get-OfflineCheckpoint $root}
+            if ($evidence) {
+                Copy-Item -LiteralPath $evidence -Destination (Join-Path $OutputDirectory 'offline-groups.json') -Force
+                $offlineRows=@(Read-SharedAuditJson $evidence)
             }
             $firstLine=(Get-Content -LiteralPath $file -Encoding UTF8 -TotalCount 1)
             $failed=@($offlineRows | Where-Object {$_.pass -is [bool] -and !$_.pass}).Count
@@ -98,7 +106,7 @@ function Run-AppAudit($Exe,$Mode,$Marker,$TimeoutSeconds) {
             }
             $expectedHeader="PASS: $offlineExpected/$offlineExpected offline groups v$version"
             if($firstLine -cne $expectedHeader){throw 'Offline completion marker missing or version/count mismatch.'}
-            if($offlineExpected -le 0 -or $offlineRows.Count -ne $offlineExpected -or @($offlineRows | Group-Object name).Count -ne $offlineExpected -or @($offlineRows | Where-Object {$_.pass -isnot [bool] -or !$_.pass -or $_.name -cnotin $offlineNames}).Count -ne 0){throw 'Offline group evidence missing, duplicated or failed.'}
+            if(!$finalGroupsPresent -or $offlineExpected -le 0 -or $offlineRows.Count -ne $offlineExpected -or @($offlineRows | Group-Object name).Count -ne $offlineExpected -or @($offlineRows | Where-Object {$_.pass -isnot [bool] -or !$_.pass -or $_.name -cnotin $offlineNames}).Count -ne 0){throw 'Offline group evidence missing, duplicated or failed.'}
         }
         if($Mode -in @('--audit-tray','--audit-tray-soak') -and [string]$markerData.release -ne $release){throw 'Release tray marker mismatch.'}
         if ($p.ExitCode -ne 0) {
@@ -120,7 +128,8 @@ function Run-AppAudit($Exe,$Mode,$Marker,$TimeoutSeconds) {
             if(Test-Path -LiteralPath $root){
                 if($Mode -eq '--audit-offline'){
                     $partial=Join-Path $root 'offline-groups.json'
-                    if(Test-Path -LiteralPath $partial){Copy-Item -LiteralPath $partial -Destination (Join-Path $OutputDirectory 'offline-groups.json') -Force}
+                    if(!(Test-Path -LiteralPath $partial)){$partial=Get-OfflineCheckpoint $root}
+                    if($partial){Copy-Item -LiteralPath $partial -Destination (Join-Path $OutputDirectory 'offline-groups.json') -Force}
                 }
                 if($Mode -in @('--audit-public','--audit-tray','--audit-tray-soak')){
                     foreach($n in @('public-services.json','public-services-error.json','tray-smoke.json','tray-soak.json','tray-smoke-lifecycle.jsonl','tray-soak-lifecycle.jsonl','tray-smoke-samples.jsonl','tray-soak-samples.jsonl','tray-smoke-progress.json','tray-soak-progress.json')){

@@ -7,7 +7,13 @@ public static class SelfTests
     public static void Run(){
         var results=new List<(string Name,bool Pass,string Error)>();
         void Check(string name,Action test){try{test();results.Add((name,true,""));}catch(Exception ex){results.Add((name,false,ex.GetType().Name+": "+ex.Message+" [HRESULT 0x"+ex.HResult.ToString("X8")+"]"+string.Concat(new[]{"LedgerTestStage","LedgerStage","LedgerCleanup"}.Where(k=>ex.Data.Contains(k)).Select(k=>" ["+k+": "+ex.Data[k]+"]"))));}
-            if(Audit301.Active){var path=Audit301.PathFor("offline-groups.json");File.WriteAllText(path+".tmp",JsonSerializer.Serialize(results.Select(r=>new{name=r.Name,pass=r.Pass,error=r.Error}),new JsonSerializerOptions{WriteIndented=true}));File.Move(path+".tmp",path,true);}
+            if(Audit301.Active){
+                // Publish immutable, numbered progress snapshots. The runner never opens a destination
+                // while it is being replaced (Windows can deny even a delete-sharing overwrite).
+                var path=Audit301.PathFor("offline-progress-"+results.Count.ToString("D3",System.Globalization.CultureInfo.InvariantCulture)+".json");
+                File.WriteAllText(path+".tmp",JsonSerializer.Serialize(results.Select(r=>new{name=r.Name,pass=r.Pass,error=r.Error}),new JsonSerializerOptions{WriteIndented=true}));
+                File.Move(path+".tmp",path);
+            }
         }
         Check("Regression300.Tests",Regression300.Tests);
         Check("PluginCenter260.Tests",PluginCenter260.Tests);

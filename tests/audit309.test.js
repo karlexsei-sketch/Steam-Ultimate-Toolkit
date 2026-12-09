@@ -16,6 +16,13 @@ assert.match(runner,/Add-Result \$stage 'BLOCKED' 'Required stage did not run.'/
 assert.match(runner,/Add-Result '--audit-public' 'SKIPPED'/);
 assert.match(runner,/audit-manifest\.json/);
 assert.match(runner,/Result marker version mismatch/);
-assert.match(runner,/Copy-Item -LiteralPath \$partial -Destination \(Join-Path \$OutputDirectory \$Marker\) -Force/);
+assert.match(runner,/\$partial=Get-OfflineCheckpoint \$root/);
+assert.match(runner,/Get-ChildItem -LiteralPath \$Root -File -Filter 'offline-progress-\*\.json'/);
+assert.match(runner,/if\(!\$finalGroupsPresent -or \$offlineExpected/);
+assert.match(runner,/Copy-Item -LiteralPath \$evidence -Destination \(Join-Path \$OutputDirectory 'offline-groups.json'\) -Force/);
+const self=read('SelfTests.cs');
+assert.match(self,/Audit301.PathFor\("offline-progress-"\+results.Count.ToString\("D3"/);
+assert.match(self,/File.Move\(path\+"\.tmp",path\);/);
+assert.doesNotMatch(self,/File.Move\(path\+"\.tmp",path,true\)/);
 assert.match(runner,/publicResultsAreNotAcceptance/);
-console.log('PASS: 14/14 audit wiring assertions (static; not PowerShell runtime)');
+console.log('PASS: audit wiring and immutable checkpoint assertions (static; not PowerShell runtime)');
