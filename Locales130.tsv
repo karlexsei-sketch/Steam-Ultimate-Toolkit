@@ -422,3 +422,58 @@ JSON-плагины	JSON plugins	JSON-Plugins
 Без звука	Mute	Stumm
 Визуальные уведомления	Visual notifications	Visuelle Benachrichtigungen
 Снимок (местное время)	Snapshot (local time)	Aufnahme (Ortszeit)
+Сводка данных. Все инструменты находятся в тематических разделах бокового меню.	Data overview. All tools are available in the corresponding sections of the sidebar.	Datenübersicht. Alle Werkzeuge befinden sich in den entsprechenden Bereichen der Seitenleiste.
+Настроить быстрые действия	Configure quick actions	Schnellaktionen konfigurieren
+Коллекции	Collections	Sammlungen
+Самоцветы	Gems	Edelsteine
+Локальная библиотека Steam	Local Steam library	Lokale Steam-Bibliothek
+Library PRO Plus — DLC и обложки	Library PRO Plus — DLC and covers	Library PRO Plus — DLC und Cover
+Другие лаунчеры — Epic/GOG	Other launchers — Epic/GOG	Andere Launcher — Epic/GOG
+Библиотека: аналитика	Library analytics	Bibliotheksanalyse
+Achievement PRO — история и события	Achievement PRO — history and events	Achievement PRO — Verlauf und Ereignisse
+Менеджер подарков	Gift manager	Geschenkverwaltung
+Облачные сохранения	Cloud saves	Cloud-Spielstände
+Steam Backup — версии файлов	Steam Backup — file versions	Steam Backup — Dateiversionen
+Покупки и продажи	Purchases and sales	Käufe und Verkäufe
+Портфель	Portfolio	Portfolio
+Отчёты	Reports	Berichte
+VDF / ACF и идентификаторы	VDF / ACF and identifiers	VDF / ACF und Kennungen
+Каталог API и изменения	API catalog and changes	API-Katalog und Änderungen
+Тестовый запуск DLL	Test DLL execution	DLL-Testlauf
+Plugin Center PRO — зависимости	Plugin Center PRO — dependencies	Plugin Center PRO — Abhängigkeiten
+Мониторинг цен	Price monitoring	Preisüberwachung
+О программе	About	Über das Programm
+О программе / About	About	Über das Programm
+Комплексная проверка	Comprehensive audit	Umfassende Prüfung
+Диагностика соединений Steam	Steam connection diagnostics	Steam-Verbindungsdiagnose
+Резервная копия	Backup	Sicherung
+Обновление из ZIP	Update from ZIP	Update aus ZIP
+ФАРМ КАРТОЧЕК	CARD FARMING	KARTENFARMING
+Встроенный модуль использует общую авторизацию Steam.	The built-in module uses the shared Steam sign-in.	Das integrierte Modul verwendet die gemeinsame Steam-Anmeldung.
+Idle Master: встроенный движок, один рабочий процесс нашего приложения на игру, без отдельного окна Idle Master. Работает при сворачивании в трей; полный выход и смена аккаунта останавливают его.	Idle Master: built-in engine, one worker per game, without a separate Idle Master window. Continues in the tray; exiting or switching accounts stops it.	Idle Master: integrierte Engine, ein Prozess pro Spiel, ohne separates Fenster. Läuft im Infobereich weiter; Beenden oder Kontowechsel stoppt ihn.
+Сначала войдите через Steam в основном окне.	Sign in to Steam in the main window first.	Melden Sie sich zuerst im Hauptfenster bei Steam an.
+Фарм остановлен.	Farming stopped.	Farming beendet.
+НАКРУТКА ЧАСОВ / СТАТУС STEAM	PLAYTIME / STEAM STATUS	SPIELZEIT / STEAM-STATUS
+Автоматически показывать текст статуса при запуске	Automatically show status text on start	Statustext beim Start automatisch anzeigen
+Ожидание запуска. Время сеанса локальное; запись часов подтверждает только Steam.	Waiting to start. Session time is local; only Steam confirms recorded playtime.	Warten auf den Start. Sitzungszeit ist lokal; nur Steam bestätigt die Spielzeit.
+Начать	Start	Starten
+Полная библиотека загружается автоматически при раскрытии раздела.	The full library loads automatically when this section is opened.	Die vollständige Bibliothek wird beim Öffnen dieses Bereichs automatisch geladen.
+Показывать приложения без названия (AppID)	Show unnamed apps (AppID)	Apps ohne Namen anzeigen (AppID)
+Войдите через Steam.	Sign in to Steam.	Bei Steam anmelden.
+Лоты, заявки и история — официальный интерфейс Steam. Покупки и продажи подтверждайте самостоятельно. Котировки ниже — локальные снимки.	Listings, buy orders and history use the official Steam interface. Confirm purchases and sales yourself. Quotes below are local snapshots.	Angebote, Kaufaufträge und Verlauf nutzen die offizielle Steam-Oberfläche. Käufe und Verkäufe selbst bestätigen. Kurse unten sind lokale Momentaufnahmen.
+Откройте площадку для текущего аккаунта.	Open the market for the current account.	Markt für das aktuelle Konto öffnen.
+Локальная история. Обновление запрашивает до 25 последних уникальных котировок Steam.	Local history. Refresh requests up to 25 recent unique Steam quotes.	Lokaler Verlauf. Aktualisierung fragt bis zu 25 aktuelle eindeutige Steam-Kurse ab.
+Перечитать историю	Reload history	Verlauf neu laden
+Риск и ликвидность	Risk and liquidity	Risiko und Liquidität
+Библиотека: не загружена	Library: not loaded	Bibliothek: nicht geladen
+Готово. Нажмите «Сканировать Steam» для получения реальных цен.	Ready. Click Scan Steam to retrieve live prices.	Bereit. Steam scannen anklicken, um aktuelle Preise abzurufen.
+Steam: не подключён (вход необязателен для цен)	Steam: not connected (sign-in optional for prices)	Steam: nicht verbunden (Anmeldung für Preise optional)
+Общий вход Steam — в верхней панели, доступен со всех страниц.	Shared Steam sign-in is available in the top bar on every page.	Die gemeinsame Steam-Anmeldung ist auf jeder Seite in der oberen Leiste verfügbar.
++ — добавить в корзину; Steam ↗ — магазин выбранного региона; прибыль ↗ — карточки игры. Доход и прибыль — оценки, а не гарантированные продажи.	+ — add to basket; Steam ↗ — selected regional store; profit ↗ — game cards. Revenue and profit are estimates, not guaranteed sales.	+ — zum Warenkorb; Steam ↗ — regionaler Shop; Gewinn ↗ — Spielkarten. Erlös und Gewinn sind Schätzungen, keine garantierten Verkäufe.
+STEAM • доступность с этого ПК	STEAM • availability from this PC	STEAM • Erreichbarkeit von diesem PC
+Магазин: …	Store: …	Shop: …
+Сообщество: …	Community: …	Community: …
+Торговая площадка: …	Market: …	Markt: …
+Ожидание проверки	Waiting for check	Warten auf Prüfung
+Диагностика соединений	Connection diagnostics	Verbindungsdiagnose
+STEAMLVLUP — внешний сервис подбора наборов карточек и повышения уровня Steam.	STEAMLVLUP — external service for finding card sets and increasing Steam level.	STEAMLVLUP — externer Dienst für Kartensätze und Steam-Level.
