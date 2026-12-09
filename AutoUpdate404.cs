@@ -18,6 +18,20 @@ internal static class AutoUpdate404
     internal sealed record State(string Status,string? Release,DateTimeOffset At);
     internal sealed record ActiveRelease(Ready Candidate,Settings Trust);
     const string ConfigFile="update-channel404.json",ReadyFile="update-ready404.json",StateFile="update-state404.json",QuarantineFile="update-quarantine404.json",ActiveFile="update-active404.json";
+    internal const string PublisherPublicKey = """
+-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAuyFW5JTv2fJgoWrrnJq7
+U6/5sVmlA34e4qeyoeOxWrjVVvziy3zAIoEQcTBoxJ1VgBVo8YZ5mRqvAyw6yV+T
+5rAqab1aEsqwYvpLk9C7zobXsnac3RczgYVmub+0b8qXa5l1ZSWLFkCMgxzVyPJN
+M57vyOHUbIGCsqVZeeNv6/FfxnwXK1jtO4erpvaHQk3FsB6/+4kI7369PDqcu5wj
+Mutg6cJkbvOp9FRYLpzX1Ol8BrgeiZme8R9xsmD0lxQ4rRHPzq95E8ZKFUapyF+a
+fpgH8o1st701uNopmqwdhUFI4bmf9vl1DKG6k0w33pjrpAv3nT2+UgtmInw7S5+2
+MvDa6sQlOp198bhv1Ph29ZI2KgReDRX4V0JindnfTgIY7wXvpgNm54a9aPDC/XuV
+TBGAO/gYbDdJadsJxJJNLRxhRbWLsQzNJG/ZxPJ+zEh/dkkTwXWMUnyd1luumf6b
+KKvfitxI7wDdzrQot9j0UgLSKZ2PbFCiOWJVo1VXNVhVAgMBAAE=
+-----END PUBLIC KEY-----
+""";
+    internal static string PublisherFingerprint => PluginCenter260.PublicKeyFingerprint(PublisherPublicKey);
     const long MaximumArchive=500_000_000;
     static readonly SemaphoreSlim gate=new(1,1);
     static readonly HttpClient client=new(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){Timeout=System.Threading.Timeout.InfiniteTimeSpan};
@@ -248,7 +262,7 @@ public sealed partial class MainWindow
     void UpdateChannel404()
     {
         var p=DetailPanel();Note10(p,"Канал издателя: автоматически проверяется при запуске и раз в 6 часов. Без доверенного ключа и адреса канал отключён. Подписанная версия проходит автономные тесты в отдельном профиле. При включённом автозапуске она запускается при следующем обычном старте; старая версия сохраняется, при неудачном запуске используется она.");
-        var old=AutoUpdate404.Config();var url=new TextBox{Text=old?.BaseUrl??"",Width=620};var fingerprint=new TextBox{Text=old?.Fingerprint??"",Width=620};var pem=old?.PublicKey??"";var activate=new CheckBox{Content="Активировать проверенные совместимые обновления при следующем запуске",IsChecked=old?.AutoActivate??true,Margin=new Thickness(4)};
+        var old=AutoUpdate404.Config();var url=new TextBox{Text=old?.BaseUrl??"",Width=620};var fingerprint=new TextBox{Text=old?.Fingerprint??AutoUpdate404.PublisherFingerprint,Width=620};var pem=old?.PublicKey??AutoUpdate404.PublisherPublicKey;var activate=new CheckBox{Content="Активировать проверенные совместимые обновления при следующем запуске",IsChecked=old?.AutoActivate??true,Margin=new Thickness(4)};
         Note10(p,"HTTPS-каталог публикации (latest.json, release.zip, release.sig)");p.Children.Add(url);Note10(p,"SHA-256 SPKI открытого ключа из независимого доверенного источника");p.Children.Add(fingerprint);p.Children.Add(activate);
         var info=Text120("");p.Children.Add(info);var w=DetailWindow("Автоматическая проверка обновлений",p,760,460);
         void Refresh(){var s=AutoUpdate404.Last();info.Text=s==null?"Проверка ещё не выполнялась.":$"{s.Status} • {s.Release??"—"} • {s.At.ToLocalTime():g}";}
