@@ -15,7 +15,7 @@ jobs:
   authorized:
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +35,10 @@ jobs:
           STEAM_TEST_PASSWORD_1: ${{ secrets.STEAM_TEST_PASSWORD_1 }}
           STEAM_TEST_LOGIN_2: ${{ secrets.STEAM_TEST_LOGIN_2 }}
           STEAM_TEST_PASSWORD_2: ${{ secrets.STEAM_TEST_PASSWORD_2 }}
+          STEAM_TEST_LOGIN_3: ${{ secrets.STEAM_TEST_LOGIN_3 }}
+          STEAM_TEST_PASSWORD_3: ${{ secrets.STEAM_TEST_PASSWORD_3 }}
+          STEAM_TEST_LOGIN_4: ${{ secrets.STEAM_TEST_LOGIN_4 }}
+          STEAM_TEST_PASSWORD_4: ${{ secrets.STEAM_TEST_PASSWORD_4 }}
         run: |
           $ErrorActionPreference = 'Stop'
           . ./AuditCleanup400.ps1
@@ -46,25 +50,25 @@ jobs:
           $p = $null
           $cleanup = $true
           $status = 'NOT_ACCEPTED'
-          $names = @('STEAM_TEST_LOGIN_1','STEAM_TEST_PASSWORD_1','STEAM_TEST_LOGIN_2','STEAM_TEST_PASSWORD_2')
+          $names = @(1..4 | ForEach-Object { "STEAM_TEST_LOGIN_$_"; "STEAM_TEST_PASSWORD_$_" })
           try {
             $p = Start-Process -FilePath $exe -ArgumentList @($id, ('"'+$raw+'"')) -PassThru
             foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$null,'Process') }
-            if (!$p.WaitForExit(480000)) { throw 'Audit timed out.' }
+            if (!$p.WaitForExit(1140000)) { throw 'Audit timed out.' }
             if (!(Test-Path -LiteralPath $raw)) { throw 'No audit marker.' }
             $report = Get-Content -LiteralPath $raw -Raw -Encoding UTF8 | ConvertFrom-Json
             $checks = @('login','restore','switch','library','wallet','isolation','runner')
             $states = @('PASS','PARTIAL','BLOCKED','FAIL')
-            $reasons = @('MISSING_SECRET','LOGIN_FORM_CHANGED','LOGIN_TEXT_CHANGED','PASSWORD_TEXT_CHANGED','SITE_SUBMIT_DISABLED','WALLET_FIELDS_ABSENT','WALLET_BALANCE_ABSENT','WALLET_CURRENCY_UNCONFIRMED','WALLET_PARSE_UNCONFIRMED','INPUT_FOCUS_UNCONFIRMED','INPUT_NOT_RETAINED','CREDENTIALS_REJECTED','STEAM_LOGIN_RESTRICTED','LOGIN_FORM_NOT_FOUND','FORM_INPUT_UNCONFIRMED','SUBMIT_NOT_READY','SUBMIT_UNCONFIRMED','STORE_ONLY','COMMUNITY_ONLY','EMPTY_LIBRARY_CONFIRMED','EXPORT_UNCONFIRMED','FORM_UNCONFIRMED','STEAM_COOLDOWN','GUARD_OR_CHALLENGE','LOGIN_UNCONFIRMED','IDENTITY_UNCONFIRMED','BOTH_HOSTS','ONE_HOST','TIMEOUT','STEAM_ACCESS','RUNTIME_ERROR','STORE_UNCONFIRMED','OWNERSHIP_VERIFIED','EMPTY_OR_UNCONFIRMED','WALLET_VERIFIED','WALLET_UNCONFIRMED','DISTINCT_PROFILES','SAME_IDENTITY_OR_PROFILE','TWO_IDENTITIES_REQUIRED')
+            $reasons = @('MISSING_SECRET','LOGIN_FORM_CHANGED','LOGIN_TEXT_CHANGED','PASSWORD_TEXT_CHANGED','SITE_SUBMIT_DISABLED','WALLET_FIELDS_ABSENT','WALLET_BALANCE_ABSENT','WALLET_CURRENCY_UNCONFIRMED','WALLET_PARSE_UNCONFIRMED','INPUT_FOCUS_UNCONFIRMED','INPUT_NOT_RETAINED','CREDENTIALS_REJECTED','STEAM_LOGIN_RESTRICTED','LOGIN_FORM_NOT_FOUND','FORM_INPUT_UNCONFIRMED','SUBMIT_NOT_READY','SUBMIT_UNCONFIRMED','STORE_ONLY','COMMUNITY_ONLY','EMPTY_LIBRARY_CONFIRMED','EXPORT_UNCONFIRMED','FORM_UNCONFIRMED','STEAM_COOLDOWN','GUARD_OR_CHALLENGE','LOGIN_UNCONFIRMED','IDENTITY_UNCONFIRMED','BOTH_HOSTS','ONE_HOST','TIMEOUT','STEAM_ACCESS','RUNTIME_ERROR','STORE_UNCONFIRMED','OWNERSHIP_VERIFIED','EMPTY_OR_UNCONFIRMED','WALLET_VERIFIED','WALLET_UNCONFIRMED','DISTINCT_PROFILES','PARTIAL_DISTINCT_PROFILES','SAME_IDENTITY_OR_PROFILE','TWO_IDENTITIES_REQUIRED')
             $rows = @()
             if ($report.schema -ne 1 -or $report.completed -isnot [bool] -or @($report.results).Count -gt 30) { throw 'Invalid marker.' }
             foreach ($r in $report.results) {
               if ($r.Account -isnot [long] -and $r.Account -isnot [int]) { throw 'Invalid slot.' }
-              if ($r.Account -notin @(0,1,2) -or $r.Check -cnotin $checks -or $r.State -cnotin $states -or $r.Reason -cnotin $reasons) { throw 'Invalid row.' }
+              if ($r.Account -notin @(0,1,2,3,4) -or $r.Check -cnotin $checks -or $r.State -cnotin $states -or $r.Reason -cnotin $reasons) { throw 'Invalid row.' }
               $rows += @{account=[int]$r.Account;check=[string]$r.Check;state=[string]$r.State;reason=[string]$r.Reason}
             }
             if (@($rows | Group-Object account,check | Where-Object Count -gt 1).Count -ne 0) { throw 'Duplicate rows.' }
-            $required = @('1/login','2/login','0/isolation','1/restore','2/restore','1/library','2/library','1/wallet','2/wallet','1/switch')
+            $required = @('0/isolation') + @(1..4 | ForEach-Object { $slot = $_; @('login','restore','library','wallet','switch') | ForEach-Object { "$slot/$_" } })
             $passed = @($rows | Where-Object state -eq 'PASS' | ForEach-Object { "$($_.account)/$($_.check)" })
             if ($report.completed -and $p.ExitCode -eq 0 -and @($required | Where-Object { $_ -cnotin $passed }).Count -eq 0 -and @($rows | Where-Object state -ne 'PASS').Count -eq 0) { $status = 'READ_ONLY_SCOPE_PASS' }
             @{schema=1;commit=$env:GITHUB_SHA;scope='Private read-only; not full acceptance';status=$status;completed=$report.completed;results=$rows} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'authorized-safe.json') -Encoding utf8

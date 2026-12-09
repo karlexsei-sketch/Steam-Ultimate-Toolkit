@@ -197,7 +197,7 @@ internal static class AuthorizedAudit409
     }
     [STAThread] public static void Main(string[] args)
     {
-        var first=Take(1);var second=Take(2);
+        var credentials=Enumerable.Range(1,4).ToDictionary(n=>n,Take);
         if(args.Length!=2||!Guid.TryParseExact(args[0],"N",out _)){Environment.ExitCode=2;return;}
         bool complete=false;
         try{
@@ -206,26 +206,45 @@ internal static class AuthorizedAudit409
             var host=new Window{Title="Private CI Steam audit",Width=1000,Height=800,ShowInTaskbar=false};
             app.DispatcherUnhandledException+=(_,e)=>{e.Handled=true;Add(0,"runner","FAIL","RUNTIME_ERROR");app.Shutdown(1);};
             host.Loaded+=async(_,_)=>{
-                using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(7));var ct=timeout.Token;
+                using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(18));var ct=timeout.Token;
                 try{
-                    var a=await Login(host,1,first,ct);
-                    string? b=null;
-                    if(SteamLimits121.IsBlocked("store.steampowered.com"))Add(2,"login","BLOCKED","STEAM_COOLDOWN");
-                    else {
-                        await Task.Delay(1500,ct);
-                        var secondHost=new Window{Title="Private CI Steam audit",Width=1000,Height=800,ShowInTaskbar=false};
-                        secondHost.Show();
-                        try{b=await Login(secondHost,2,second,ct);}
-                        finally{secondHost.Close();host.Activate();}
+                    var signed=new Dictionary<int,string>();
+                    bool restricted=false;
+                    foreach(var n in Enumerable.Range(1,4)){
+                        if(restricted||SteamLimits121.IsBlocked("store.steampowered.com")){
+                            Add(n,"login","BLOCKED","STEAM_COOLDOWN");continue;
+                        }
+                        if(ct.IsCancellationRequested){Add(n,"login","BLOCKED","TIMEOUT");continue;}
+                        using var attempt=CancellationTokenSource.CreateLinkedTokenSource(ct);
+                        attempt.CancelAfter(TimeSpan.FromMinutes(3));
+                        var accountHost=new Window{Title="Private CI Steam audit",Width=1000,Height=800,ShowInTaskbar=false};
+                        accountHost.Show();
+                        try{
+                            var id=await Login(accountHost,n,credentials[n],attempt.Token);
+                            if(id!=null)signed.Add(n,id);
+                        }finally{accountHost.Close();host.Activate();}
+                        restricted=Rows.Any(r=>r.Account==n&&r.Check=="login"&&r.Reason=="STEAM_LOGIN_RESTRICTED");
+                        if(n<4&&!ct.IsCancellationRequested)await Task.Delay(1500,ct);
                     }
-                    if(a!=null&&b!=null){
-                        bool distinct=a!=b&&SteamSession126.Folder(a)!=SteamSession126.Folder(b);
-                        Add(0,"isolation",distinct?"PASS":"FAIL",distinct?"DISTINCT_PROFILES":"SAME_IDENTITY_OR_PROFILE");
-                        if(distinct){await Restore(host,1,a,ct,true);await Restore(host,2,b,ct,true);await Restore(host,1,a,ct,false);}
-                    }else{
-                        Add(0,"isolation","BLOCKED","TWO_IDENTITIES_REQUIRED");
-                        if(a!=null)await Restore(host,1,a,ct,true);
-                        if(b!=null)await Restore(host,2,b,ct,true);
+                    bool unique=signed.Values.Distinct(StringComparer.Ordinal).Count()==signed.Count;
+                    bool distinct=unique&&signed.Values.Select(SteamSession126.Folder).Distinct(StringComparer.OrdinalIgnoreCase).Count()==signed.Count;
+                    Add(0,"isolation",!distinct?"FAIL":signed.Count==4?"PASS":signed.Count>=2?"PARTIAL":"BLOCKED",
+                        !distinct?"SAME_IDENTITY_OR_PROFILE":signed.Count==4?"DISTINCT_PROFILES":signed.Count>=2?"PARTIAL_DISTINCT_PROFILES":"TWO_IDENTITIES_REQUIRED");
+                    // Duplicate identities may have overwritten profile mappings: never test an ambiguous mapping.
+                    if(distinct){
+                        foreach(var account in signed){
+                            using var readTimeout=CancellationTokenSource.CreateLinkedTokenSource(ct);
+                            readTimeout.CancelAfter(TimeSpan.FromMinutes(2));
+                            await Restore(host,account.Key,account.Value,readTimeout.Token,true);
+                        }
+                        if(signed.Count>=2){
+                            // Revisit every distinct profile after accessing other profiles.
+                            foreach(var account in signed){
+                                using var switchTimeout=CancellationTokenSource.CreateLinkedTokenSource(ct);
+                                switchTimeout.CancelAfter(TimeSpan.FromSeconds(100));
+                                await Restore(host,account.Key,account.Value,switchTimeout.Token,false);
+                            }
+                        }
                     }
                     complete=true;
                 }catch(Exception){Add(0,"runner","FAIL","RUNTIME_ERROR");}
