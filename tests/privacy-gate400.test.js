@@ -25,6 +25,17 @@ try{
  assert.ok(findings('C:'+ '%5c'+'Users'+ '%5c'+'Synthetic'+ '%5c'+'File').has('PERSONAL_PATH'));
  assert.ok(findings("synthetic.person"+"@example.invalid").has("EMAIL_ADDRESS"));
  assert.ok(findings(JSON.stringify({personaName:"SYNTHETIC"})).has("IDENTITY_METADATA"));
+ // Even an approved notice filename must not exempt arbitrary content, paths or credentials.
+ fs.mkdirSync(path.join(root,'LICENSES'));
+ for(const name of ['NETCore-10.0.15-THIRD-PARTY-NOTICES.txt','System.IO.Hashing-10.0.12-THIRD-PARTY-NOTICES.txt','SteamKit2-3.5.0-THIRD-PARTY.txt']){
+   const file=path.join('LICENSES',name);
+   write(file,'synthetic.person'+'@example.invalid');
+   assert.equal(scanRoot(root).findings.EMAIL_ADDRESS,1);
+   write(file,secret);
+   assert.equal(scanRoot(root).findings.SESSION_SECRET,1);
+   fs.unlinkSync(path.join(root,file));
+ }
+ fs.rmdirSync(path.join(root,'LICENSES'));
  const build=fs.readFileSync(path.join(__dirname,'../Build-Release.ps1'),'utf8');assert.match(build,/Assert-PrivacyScan400 \$clean/);assert.match(build,/Assert-PrivacyScan400 \$out/);
  assert.ok(build.indexOf('ExtractToDirectory($pending,$verify)')<build.indexOf('Assert-PrivacyScan400 $verify'));
  assert.ok(build.indexOf('Assert-IdenticalReleaseTrees400 $out $verify')<build.indexOf('Move-Item -LiteralPath $pending -Destination $zip'));
