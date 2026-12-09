@@ -33,7 +33,17 @@ The navigation also exposes experimental card farming, activity/playtime and ach
 
 ## Screenshots
 
-Actual WPF interface captures can be produced by the isolated screenshot job in Windows CI. See [the capture guide](docs/SCREENSHOTS.md). No personal profile, invented transactions or mock application screenshots are included in this source package. The gallery will use reviewed captures from the matching build.
+Actual Windows CI captures (signed-out, isolated profile).
+
+![Home](docs/assets/screenshots/screen-01.png)
+
+![Inventory PRO](docs/assets/screenshots/screen-04.png)
+
+![Library PRO](docs/assets/screenshots/screen-05.png)
+
+![Finance](docs/assets/screenshots/screen-14.png)
+
+[**View all 17 screenshots**](docs/GALLERY.md)
 
 ## Designed around local data
 
