@@ -1,0 +1,36 @@
+name: Private history pseudonym candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/private-history-candidate.yml'
+      - 'tools/PreparePrivateHistory411.py'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.event.repository.private == true && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare verified-account candidate, preserve original main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/PreparePrivateHistory411.py "$RUNNER_TEMP/history-candidate.json"
+      - name: Upload sanitized preparation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-history-candidate
+          path: ${{ runner.temp }}/history-candidate.json
+          retention-days: 7
+          if-no-files-found: error
