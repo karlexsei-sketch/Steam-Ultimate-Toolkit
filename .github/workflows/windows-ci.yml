@@ -62,6 +62,9 @@ jobs:
       - name: Verify clean compiled candidate and extracted archive (no publication)
         shell: pwsh
         run: ./Build-Release.ps1
+      - name: Verify actual compiled ZIP and pinned key against update publisher contract
+        shell: pwsh
+        run: python tools/VerifyCompiledUpdateCandidate.py dist
       - name: Locate Inno Setup 6
         shell: pwsh
         run: |
