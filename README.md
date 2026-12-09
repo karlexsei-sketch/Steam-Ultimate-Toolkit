@@ -33,6 +33,56 @@ Steam Ultimate Toolkit объединяет оценку карточек, то�
 
 В меню также имеются экспериментальные инструменты фарма карточек, игровых часов и управления достижениями. Наличие кнопок не гарантирует работу всех операций с текущими протоколами Steam; перед использованием ознакомьтесь с правилами Valve. Положительная оценка не означает автоматическую покупку или продажу.
 
+### Скриншоты
+
+Реальные снимки Windows CI (изолированный профиль, без входа в Steam).
+
+#### Главная
+
+![Главная](docs/assets/screenshots/screen-01.png)
+
+#### Сканер карточек
+
+![Сканер карточек](docs/assets/screenshots/screen-02.png)
+
+#### Торговый терминал
+
+![Торговый терминал](docs/assets/screenshots/screen-03.png)
+
+#### Инвентарь PRO
+
+![Инвентарь PRO](docs/assets/screenshots/screen-04.png)
+
+#### Библиотека PRO
+
+![Библиотека PRO](docs/assets/screenshots/screen-05.png)
+
+#### Фарм карточек
+
+![Фарм карточек](docs/assets/screenshots/screen-06.png)
+
+#### Достижения
+
+![Достижения](docs/assets/screenshots/screen-08.png)
+
+#### Аккаунты
+
+![Аккаунты](docs/assets/screenshots/screen-10.png)
+
+#### Финансы
+
+![Финансы](docs/assets/screenshots/screen-14.png)
+
+#### Уведомления
+
+![Уведомления](docs/assets/screenshots/screen-16.png)
+
+#### Настройки
+
+![Настройки](docs/assets/screenshots/screen-17.png)
+
+[**Смотреть все 17 скриншотов**](docs/GALLERY.md)
+
 [**Полное описание на русском**](README.ru.md) · [**Руководство пользователя**](USER_GUIDE.ru.md) · [**Конфиденциальность**](PRIVACY.ru.md)
 
 ---
