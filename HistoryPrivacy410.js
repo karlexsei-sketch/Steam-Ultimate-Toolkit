@@ -16,6 +16,23 @@ function inspect(bytes){
   for(const k of findings(t))tags.add(k);
  return [...tags].sort();
 }
+function classify(bytes,type){
+ const all=inspect(bytes);
+ if(type!=='commit'&&type!=='tag')return {categories:all,emailLocations:all.includes('EMAIL_ADDRESS')?['FILE_CONTENT']:[]};
+ const text=bytes.toString('utf8'),boundary=text.indexOf('\n\n');
+ if(boundary<0)return {categories:all,emailLocations:all.includes('EMAIL_ADDRESS')?['UNPARSED_METADATA']:[]};
+ const addresses=[],other=[];
+ for(const line of text.slice(0,boundary).split('\n')){
+  const m=/^(?:author|committer|tagger) .* <([^<>\r\n]+)> \d+ [+-]\d{4}$/.exec(line);
+  if(m)addresses.push(m[1]);else other.push(line);
+ }
+ const locations=new Set();
+ for(const address of addresses)if(findings(address).has('EMAIL_ADDRESS'))locations.add(/@(?:users\.noreply\.github\.com|noreply\.github\.com)$/i.test(address)?'GITHUB_NOREPLY_IDENTITY':'OTHER_GIT_IDENTITY');
+ if(inspect(Buffer.from(other.join('\n'))).includes('EMAIL_ADDRESS'))locations.add('OTHER_HEADER');
+ if(inspect(Buffer.from(text.slice(boundary+2))).includes('EMAIL_ADDRESS'))locations.add('COMMIT_OR_TAG_MESSAGE');
+ if(all.includes('EMAIL_ADDRESS')&&!locations.size)locations.add('UNPARSED_METADATA');
+ return {categories:all,emailLocations:[...locations].sort()};
+}
 async function run(output){
  if(git(['rev-parse','--is-shallow-repository']).trim()!=='false')throw Error('Shallow checkout');
  const ids=[...new Set(git(['rev-list','--objects','--all','--no-object-names']).trim().split(/\r?\n/).filter(Boolean))];
@@ -53,8 +70,8 @@ async function run(output){
    }
    if(buffer.length<expected.size+1)break;
    if(buffer[expected.size]!==10)throw Error('Invalid object terminator');
-   const categories=inspect(buffer.subarray(0,expected.size));
-   if(categories.length)report.findings.push({object:expected.id,type:expected.type,categories});
+   const result=classify(buffer.subarray(0,expected.size),expected.type);
+   if(result.categories.length)report.findings.push({object:expected.id,type:expected.type,...result});
    buffer=buffer.subarray(expected.size+1);expected=null;index++;report.scanned++;
   }
  }
@@ -62,9 +79,16 @@ async function run(output){
  if(index!==selected.length||expected||buffer.length)throw Error('Truncated object stream');
  const counts={};for(const row of report.findings)for(const category of row.categories)counts[category]=(counts[category]||0)+1;
  report.counts=counts;
+ const emailLocations={},emailObjectTypes={};
+ for(const row of report.findings){
+  if(!row.categories.includes('EMAIL_ADDRESS'))continue;
+  emailObjectTypes[row.type]=(emailObjectTypes[row.type]||0)+1;
+  for(const location of row.emailLocations)emailLocations[location]=(emailLocations[location]||0)+1;
+ }
+ report.emailLocations=emailLocations;report.emailObjectTypes=emailObjectTypes;
  report.status=report.findings.length||Object.keys(report.pathCategories).length||report.oversized||report.visualOrArchiveObjects?'REVIEW_REQUIRED':'NO_PATTERN_MATCHES';
  fs.writeFileSync(output,JSON.stringify(report,null,2),{flag:'wx'});
- console.log(JSON.stringify({status:report.status,objects:report.objects,scanned:report.scanned,oversized:report.oversized,visualOrArchivePaths:report.visualOrArchiveObjects,categories:counts,pathCategories:report.pathCategories}));
+ console.log(JSON.stringify({status:report.status,objects:report.objects,scanned:report.scanned,oversized:report.oversized,visualOrArchivePaths:report.visualOrArchiveObjects,categories:counts,emailLocations,emailObjectTypes,pathCategories:report.pathCategories}));
 }
 if(require.main===module)run(process.argv[2]).catch(()=>{console.error('HISTORY_AUDIT_INCOMPLETE');process.exitCode=1;});
-module.exports={inspect};
+module.exports={inspect,classify};
