@@ -1,73 +1,75 @@
-# Interface gallery / Галерея интерфейса
+# Interface gallery
 
-Actual isolated Windows CI captures of RC4 (no Steam sign-in, no personal account data, empty/demo views). These are navigation captures, not evidence of live service compatibility. / Реальные снимки RC4 из изолированной сборки Windows CI: без входа в Steam, личных данных и выдуманных сделок. Снимки навигации не подтверждают работу живых сервисов.
+[Русская галерея](GALLERY.ru.md)
 
-[Source CI run](https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/actions/runs/48369619188) · [Release evidence / Результаты проверки](RELEASE_EVIDENCE.md)
+Actual Windows CI navigation screenshots in English. No Steam sign-in or personal data. These are empty-profile views, not proof of live feature acceptance. Some panels extend beyond the visible viewport.
 
-## Home / Главная
+[Windows CI](https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/actions/runs/48420892226) · [Release evidence](RELEASE_EVIDENCE.md)
 
-![Home](assets/screenshots/screen-01.png)
+## Home
 
-## Card scanner / Сканер карточек
+![Home](assets/screenshots/en/screen-01.png)
 
-![Card scanner](assets/screenshots/screen-02.png)
+## Card scanner
 
-## Trading terminal / Торговый терминал
+![Card scanner](assets/screenshots/en/screen-02.png)
 
-![Trading terminal](assets/screenshots/screen-03.png)
+## Trading terminal
 
-## Inventory PRO / Инвентарь PRO
+![Trading terminal](assets/screenshots/en/screen-03.png)
 
-![Inventory PRO](assets/screenshots/screen-04.png)
+## Inventory PRO
 
-## Library PRO / Библиотека PRO
+![Inventory PRO](assets/screenshots/en/screen-04.png)
 
-![Library PRO](assets/screenshots/screen-05.png)
+## Library PRO
 
-## Card farming / Фарм карточек
+![Library PRO](assets/screenshots/en/screen-05.png)
 
-![Card farming](assets/screenshots/screen-06.png)
+## Card farming
 
-## Playtime / Игровые часы
+![Card farming](assets/screenshots/en/screen-06.png)
 
-![Playtime](assets/screenshots/screen-07.png)
+## Playtime
 
-## Achievements / Достижения
+![Playtime](assets/screenshots/en/screen-07.png)
 
-![Achievements](assets/screenshots/screen-08.png)
+## Achievements
 
-## Level and badges / Уровень и значки
+![Achievements](assets/screenshots/en/screen-08.png)
 
-![Level and badges](assets/screenshots/screen-09.png)
+## Level and badges
 
-## Accounts / Аккаунты
+![Level and badges](assets/screenshots/en/screen-09.png)
 
-![Accounts](assets/screenshots/screen-10.png)
+## Accounts
 
-## Steam Cloud / Steam Cloud
+![Accounts](assets/screenshots/en/screen-10.png)
 
-![Steam Cloud](assets/screenshots/screen-11.png)
+## Steam Cloud
 
-## Steam Workshop / Steam Workshop
+![Steam Cloud](assets/screenshots/en/screen-11.png)
 
-![Steam Workshop](assets/screenshots/screen-12.png)
+## Steam Workshop
 
-## Steam Server / Steam Server
+![Steam Workshop](assets/screenshots/en/screen-12.png)
 
-![Steam Server](assets/screenshots/screen-13.png)
+## Steam Server
 
-## Finance / Финансы
+![Steam Server](assets/screenshots/en/screen-13.png)
 
-![Finance](assets/screenshots/screen-14.png)
+## Finance
 
-## Developer Center PRO / Developer Center PRO
+![Finance](assets/screenshots/en/screen-14.png)
 
-![Developer Center PRO](assets/screenshots/screen-15.png)
+## Developer Center PRO
 
-## Notifications / Уведомления
+![Developer Center PRO](assets/screenshots/en/screen-15.png)
 
-![Notifications](assets/screenshots/screen-16.png)
+## Notifications
 
-## Settings / Настройки
+![Notifications](assets/screenshots/en/screen-16.png)
 
-![Settings](assets/screenshots/screen-17.png)
+## Settings
+
+![Settings](assets/screenshots/en/screen-17.png)

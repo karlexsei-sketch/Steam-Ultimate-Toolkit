@@ -4,13 +4,13 @@
 
 **Автор проекта / Project author: karlexsei-sketch aka Pzynex**
 
-<p align="center"><strong>Русский / English</strong><br><a href="README.ru.md">Полная русская версия</a> · <a href="#english">English description</a> · <a href="docs/GALLERY.md">Галерея / Gallery</a></p>
+<p align="center"><strong>Русский / English</strong><br><a href="README.ru.md">Полная русская версия</a> · <a href="#english">English description</a> · <a href="docs/GALLERY.ru.md">Галерея (RU)</a> · <a href="docs/GALLERY.md">Gallery (EN)</a></p>
 
 ## Вся коллекция Steam — под контролем
 
 Steam Ultimate Toolkit объединяет оценку карточек, торговые инструменты, аналитику библиотеки и управление инвентарём в одном независимом приложении для Windows. Ищите потенциально выгодные предложения, сравнивайте цены и следите за коллекцией без десятков вкладок браузера.
 
-**Версия 4.0.0-RC4 — кандидат на выпуск.** Windows CI успешно собрал приложение и графический установщик, выполнил автономные тесты и проверку конфиденциальности, проверил установку и удаление на изолированной Windows и получил 17 реальных скриншотов. Полная приёмка живых сценариев, длительная стабильность, лицензионные вопросы и доверенный канал обновлений ещё не подтверждены. [Результаты проверок](docs/RELEASE_EVIDENCE.md).
+**Версия 4.0.0-RC4 — кандидат на выпуск.** Windows CI успешно собрал приложение и графический установщик, выполнил автономные тесты и проверку конфиденциальности, проверил установку и удаление на изолированной Windows и получил 34 реальных скриншота (17 на каждом языке). Полная приёмка живых сценариев, длительная стабильность, лицензионные вопросы и доверенный канал обновлений ещё не подтверждены. [Результаты проверок](docs/RELEASE_EVIDENCE.md).
 
 ### Скачать и начать работу
 
@@ -41,49 +41,49 @@ Steam Ultimate Toolkit объединяет оценку карточек, то�
 
 #### Главная
 
-![Главная](docs/assets/screenshots/screen-01.png)
+![Главная](docs/assets/screenshots/ru/screen-01.png)
 
 #### Сканер карточек
 
-![Сканер карточек](docs/assets/screenshots/screen-02.png)
+![Сканер карточек](docs/assets/screenshots/ru/screen-02.png)
 
 #### Торговый терминал
 
-![Торговый терминал](docs/assets/screenshots/screen-03.png)
+![Торговый терминал](docs/assets/screenshots/ru/screen-03.png)
 
 #### Инвентарь PRO
 
-![Инвентарь PRO](docs/assets/screenshots/screen-04.png)
+![Инвентарь PRO](docs/assets/screenshots/ru/screen-04.png)
 
 #### Библиотека PRO
 
-![Библиотека PRO](docs/assets/screenshots/screen-05.png)
+![Библиотека PRO](docs/assets/screenshots/ru/screen-05.png)
 
 #### Фарм карточек
 
-![Фарм карточек](docs/assets/screenshots/screen-06.png)
+![Фарм карточек](docs/assets/screenshots/ru/screen-06.png)
 
 #### Достижения
 
-![Достижения](docs/assets/screenshots/screen-08.png)
+![Достижения](docs/assets/screenshots/ru/screen-08.png)
 
 #### Аккаунты
 
-![Аккаунты](docs/assets/screenshots/screen-10.png)
+![Аккаунты](docs/assets/screenshots/ru/screen-10.png)
 
 #### Финансы
 
-![Финансы](docs/assets/screenshots/screen-14.png)
+![Финансы](docs/assets/screenshots/ru/screen-14.png)
 
 #### Уведомления
 
-![Уведомления](docs/assets/screenshots/screen-16.png)
+![Уведомления](docs/assets/screenshots/ru/screen-16.png)
 
 #### Настройки
 
-![Настройки](docs/assets/screenshots/screen-17.png)
+![Настройки](docs/assets/screenshots/ru/screen-17.png)
 
-[**Смотреть все 17 скриншотов**](docs/GALLERY.md)
+[**Смотреть все 17 скриншотов**](docs/GALLERY.ru.md)
 
 [**Полное описание на русском**](README.ru.md) · [**Руководство пользователя**](USER_GUIDE.ru.md) · [**Конфиденциальность**](PRIVACY.ru.md)
 
@@ -95,7 +95,7 @@ Steam Ultimate Toolkit объединяет оценку карточек, то�
 
 Steam Ultimate Toolkit brings card-value estimates, market tools, library analysis and inventory management into one independent Windows desktop application. Find potential opportunities, compare prices, and keep track of your collection without juggling a dozen browser tabs.
 
-**Version 4.0.0-RC4 — release candidate.** Windows CI has successfully built the application and graphical installer, passed the offline and privacy checks, verified installation and removal on an isolated Windows runner, and captured 17 real interface screenshots. Full live acceptance, long-term stability, licensing and a trusted update channel remain outstanding. [Verified build results](docs/RELEASE_EVIDENCE.md).
+**Version 4.0.0-RC4 — release candidate.** Windows CI has successfully built the application and graphical installer, passed the offline and privacy checks, verified installation and removal on an isolated Windows runner, and captured 34 real interface screenshots (17 per language). Full live acceptance, long-term stability, licensing and a trusted update channel remain outstanding. [Verified build results](docs/RELEASE_EVIDENCE.md).
 
 ### Download and get started
 
@@ -124,13 +124,13 @@ The navigation also exposes experimental card farming, activity/playtime and ach
 
 Actual Windows CI captures (signed-out, isolated profile).
 
-![Home](docs/assets/screenshots/screen-01.png)
+![Home](docs/assets/screenshots/en/screen-01.png)
 
-![Inventory PRO](docs/assets/screenshots/screen-04.png)
+![Inventory PRO](docs/assets/screenshots/en/screen-04.png)
 
-![Library PRO](docs/assets/screenshots/screen-05.png)
+![Library PRO](docs/assets/screenshots/en/screen-05.png)
 
-![Finance](docs/assets/screenshots/screen-14.png)
+![Finance](docs/assets/screenshots/en/screen-14.png)
 
 [**View all 17 screenshots**](docs/GALLERY.md)
 

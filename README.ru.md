@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/assets/banner.svg" alt="Steam Ultimate Toolkit" width="100%"></p>
-<p align="center"><a href="README.md">English</a> · <strong>Русский</strong></p>
+<p align="center"><a href="README.md#english">English</a> · <strong>Русский</strong></p>
 
 # Вся коллекция Steam — под контролем
 
@@ -7,7 +7,7 @@
 
 Steam Ultimate Toolkit объединяет оценку карточек, торговые инструменты, аналитику библиотеки и управление инвентарём в одном независимом приложении для Windows. Ищите потенциально выгодные предложения, сравнивайте цены и следите за коллекцией без десятков вкладок браузера.
 
-**Версия 4.0.0-RC4 — кандидат на выпуск.** Windows CI успешно собрал приложение и графический установщик, выполнил автономные тесты и проверку конфиденциальности, проверил установку и удаление на изолированной Windows и получил 17 реальных скриншотов. Полная приёмка живых сценариев, длительная стабильность, лицензионные вопросы и доверенный канал обновлений ещё не подтверждены. [Результаты проверок](docs/RELEASE_EVIDENCE.md).
+**Версия 4.0.0-RC4 — кандидат на выпуск.** Windows CI успешно собрал приложение и графический установщик, выполнил автономные тесты и проверку конфиденциальности, проверил установку и удаление на изолированной Windows и получил 34 реальных скриншота (17 на каждом языке). Полная приёмка живых сценариев, длительная стабильность, лицензионные вопросы и доверенный канал обновлений ещё не подтверждены. [Результаты проверок](docs/RELEASE_EVIDENCE.md).
 
 ## Скачать и начать работу
 
@@ -38,49 +38,49 @@ Steam Ultimate Toolkit объединяет оценку карточек, то�
 
 ### Главная
 
-![Главная](docs/assets/screenshots/screen-01.png)
+![Главная](docs/assets/screenshots/ru/screen-01.png)
 
 ### Сканер карточек
 
-![Сканер карточек](docs/assets/screenshots/screen-02.png)
+![Сканер карточек](docs/assets/screenshots/ru/screen-02.png)
 
 ### Торговый терминал
 
-![Торговый терминал](docs/assets/screenshots/screen-03.png)
+![Торговый терминал](docs/assets/screenshots/ru/screen-03.png)
 
 ### Инвентарь PRO
 
-![Инвентарь PRO](docs/assets/screenshots/screen-04.png)
+![Инвентарь PRO](docs/assets/screenshots/ru/screen-04.png)
 
 ### Библиотека PRO
 
-![Библиотека PRO](docs/assets/screenshots/screen-05.png)
+![Библиотека PRO](docs/assets/screenshots/ru/screen-05.png)
 
 ### Фарм карточек
 
-![Фарм карточек](docs/assets/screenshots/screen-06.png)
+![Фарм карточек](docs/assets/screenshots/ru/screen-06.png)
 
 ### Достижения
 
-![Достижения](docs/assets/screenshots/screen-08.png)
+![Достижения](docs/assets/screenshots/ru/screen-08.png)
 
 ### Аккаунты
 
-![Аккаунты](docs/assets/screenshots/screen-10.png)
+![Аккаунты](docs/assets/screenshots/ru/screen-10.png)
 
 ### Финансы
 
-![Финансы](docs/assets/screenshots/screen-14.png)
+![Финансы](docs/assets/screenshots/ru/screen-14.png)
 
 ### Уведомления
 
-![Уведомления](docs/assets/screenshots/screen-16.png)
+![Уведомления](docs/assets/screenshots/ru/screen-16.png)
 
 ### Настройки
 
-![Настройки](docs/assets/screenshots/screen-17.png)
+![Настройки](docs/assets/screenshots/ru/screen-17.png)
 
-[**Смотреть все 17 скриншотов**](docs/GALLERY.md)
+[**Смотреть все 17 скриншотов**](docs/GALLERY.ru.md)
 
 ## Локальные данные и безопасность
 
