@@ -1,20 +1,57 @@
 <p align="center"><img src="docs/assets/banner.svg" alt="Steam Ultimate Toolkit" width="100%"></p>
 
-<p align="center"><strong>English</strong> · <a href="README.ru.md">Русский</a></p>
+# Steam Ultimate Toolkit
 
-# Make more sense of your Steam collection
+<p align="center"><strong>Русский / English</strong><br><a href="README.ru.md">Полная русская версия</a> · <a href="#english">English description</a> · <a href="docs/GALLERY.md">Галерея / Gallery</a></p>
+
+## Вся коллекция Steam — под контролем
+
+Steam Ultimate Toolkit объединяет оценку карточек, торговые инструменты, аналитику библиотеки и управление инвентарём в одном независимом приложении для Windows. Ищите потенциально выгодные предложения, сравнивайте цены и следите за коллекцией без десятков вкладок браузера.
+
+**Версия 4.0.0-RC4 — кандидат на выпуск.** Windows CI успешно собрал приложение и графический установщик, выполнил автономные тесты и проверку конфиденциальности, проверил установку и удаление на изолированной Windows и получил 17 реальных скриншотов. Полная приёмка живых сценариев, длительная стабильность, лицензионные вопросы и доверенный канал обновлений ещё не подтверждены. [Результаты проверок](docs/RELEASE_EVIDENCE.md).
+
+### Скачать и начать работу
+
+[**Загрузки для Windows — GitHub Releases**](../../releases) · [**Подробная инструкция**](USER_GUIDE.ru.md) · [**English guide**](USER_GUIDE.md)
+
+Когда файлы релиза будут опубликованы, скачайте графический установщик Windows x64 для нужной версии либо проверенный ZIP с `Install.cmd`. Не используйте сторонние зеркала. Приложение собирается автономно; для встроенных страниц Steam требуется Microsoft Edge WebView2 Runtime. Целевая платформа — Windows 10/11 x64; совместимость со всеми версиями Windows не подтверждена. .NET SDK и Node.js для запуска автономной сборки не требуются — они нужны разработчикам.
+
+### Что можно делать
+
+| Раздел | Возможности |
+|---|---|
+| Сканер карточек | Сравнение цены игры с оценкой выручки от выпадающих карточек; фильтры скидок и купленных игр. |
+| Торговый терминал | Официальная торговая площадка и операции; локальная история котировок, оценка риска и ликвидности. |
+| Инвентарь PRO | Просмотр предметов, дубликатов карточек, комплектов и ориентировочной стоимости. |
+| Библиотека PRO | Поиск по библиотеке, локальные игры, DLC и аналитика библиотеки. |
+| Steam Store PRO | Сравнение публичных предложений поддерживаемых магазинов и Steam по валюте и региону; результаты могут быть неполными. |
+| Финансы | Учёт покупок и продаж, импорт поддерживаемых записей, сверка, бюджет и оценка портфеля. |
+| Достижения и уровень | Достижения, наборы карточек, значки, расчёты XP. |
+| Аккаунты | Раздельные профили, проверка сессий и отдельные инструменты Steam. |
+| Cloud, резервные копии и расширения | Поддерживаемые средства работы с сохранениями, локальные копии, инструменты разработчика и плагинов. |
+| Мониторинг | Оповещения, история цен, события и статус запросов. |
+
+В меню также имеются экспериментальные инструменты фарма карточек, игровых часов и управления достижениями. Наличие кнопок не гарантирует работу всех операций с текущими протоколами Steam; перед использованием ознакомьтесь с правилами Valve. Положительная оценка не означает автоматическую покупку или продажу.
+
+[**Полное описание на русском**](README.ru.md) · [**Руководство пользователя**](USER_GUIDE.ru.md) · [**Конфиденциальность**](PRIVACY.ru.md)
+
+---
+
+<a name="english"></a>
+
+## Make more sense of your Steam collection
 
 Steam Ultimate Toolkit brings card-value estimates, market tools, library analysis and inventory management into one independent Windows desktop application. Find potential opportunities, compare prices, and keep track of your collection without juggling a dozen browser tabs.
 
-**Version 4.0.0-RC4 — release candidate.** Windows compilation, offline test groups and privacy scanning of the previous RC4 CLEAN package passed according to the Windows build output. This repository preparation adds installer and screenshot tooling; it needs its own Windows build. Not all 82 acceptance requirements, live Steam scenarios or long-running stability tests are confirmed.
+**Version 4.0.0-RC4 — release candidate.** Windows CI has successfully built the application and graphical installer, passed the offline and privacy checks, verified installation and removal on an isolated Windows runner, and captured 17 real interface screenshots. Full live acceptance, long-term stability, licensing and a trusted update channel remain outstanding. [Verified build results](docs/RELEASE_EVIDENCE.md).
 
-## Download and get started
+### Download and get started
 
 [**Windows downloads — GitHub Releases**](../../releases) · [**Full user guide**](USER_GUIDE.md) · [**Русская инструкция**](USER_GUIDE.ru.md)
 
 Once release assets exist, download the Windows x64 graphical setup for the matching version, or use the verified ZIP with `Install.cmd`. Do not download binaries from unofficial mirrors. The desktop application is self-contained; Microsoft Edge WebView2 Runtime is required for embedded Steam pages. Windows 10/11 x64 is the target platform; compatibility on every Windows build has not been established. No .NET SDK or Node.js is needed to run a self-contained release. These are development dependencies only.
 
-## Explore the toolkit
+### Explore the toolkit
 
 | Area | What you can do |
 |---|---|
@@ -31,7 +68,7 @@ Once release assets exist, download the Windows x64 graphical setup for the matc
 
 The navigation also exposes experimental card farming, activity/playtime and achievement-management tools. Their presence in the interface is not a guarantee that every operation works with current Steam protocols; review Valve's rules before use. No automatic purchase or sale is implied by a positive estimate.
 
-## Screenshots
+### Screenshots
 
 Actual Windows CI captures (signed-out, isolated profile).
 
@@ -45,11 +82,11 @@ Actual Windows CI captures (signed-out, isolated profile).
 
 [**View all 17 screenshots**](docs/GALLERY.md)
 
-## Designed around local data
+### Designed around local data
 
 The installer distributes application files, not the developer's account. Steam sign-in is performed by the user. Existing local profiles remain on the computer when updating or uninstalling the app. Some modules make external requests to Steam, supported retail shops and an exchange-rate provider; see [Privacy](PRIVACY.md). A signed update channel is supported but not enabled by default. The publisher must establish a trusted signing key and a compatible HTTPS endpoint.
 
-## Development and support
+### Development and support
 
 - [Build and release instructions](docs/RELEASING.md)
 - [FAQ](FAQ.md) · [Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md)
