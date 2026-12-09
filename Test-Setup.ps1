@@ -33,6 +33,13 @@ Write-Host 'PASS: third-party notices and included license texts preserved in in
 Assert-VerifiedLicenseNotices (Join-Path $payload 'LICENSES')
 Assert-VerifiedLicenseNotices (Join-Path $installed 'release-docs/LICENSES')
 Write-Host 'PASS: exact upstream package notices survive installation.'
+$additionalSource=Join-Path $PSScriptRoot 'tools/Additional-Upstream-Licenses.txt'
+$additionalHash=(Get-FileHash -LiteralPath $additionalSource -Algorithm SHA256).Hash
+foreach ($licenseRoot in @((Join-Path $payload 'LICENSES'), (Join-Path $installed 'release-docs/LICENSES'))) {
+    $additional=Join-Path $licenseRoot 'Additional-Upstream-Licenses.txt'
+    if (!(Test-Path -LiteralPath $additional -PathType Leaf) -or (Get-FileHash -LiteralPath $additional -Algorithm SHA256).Hash -cne $additionalHash) { throw 'Additional upstream licenses missing or changed.' }
+}
+Write-Host 'PASS: additional upstream MIT and Apache notices preserved.'
 if(Test-Path -LiteralPath $profile){throw 'Installer created account state unexpectedly.'}
 # A sentinel in the user-data directory must survive uninstall. Never use a real profile here.
 New-Item -ItemType Directory -Path $profile -ErrorAction Stop | Out-Null

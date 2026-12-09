@@ -44,6 +44,10 @@ try {
     Copy-Item (Join-Path $clean 'LICENSES') $out -Recurse
     . (Join-Path $PSScriptRoot 'tools/CopyVerifiedLicenseNotices.ps1')
     Copy-VerifiedLicenseNotices (Join-Path $clean 'obj/project.assets.json') (Join-Path $out 'LICENSES')
+    $upstreamLicense=Join-Path $PSScriptRoot 'tools/Additional-Upstream-Licenses.txt'
+    $packagedLicense=Join-Path $out 'LICENSES/Additional-Upstream-Licenses.txt'
+    Copy-Item -LiteralPath $upstreamLicense -Destination $packagedLicense -ErrorAction Stop
+    if ((Get-FileHash -LiteralPath $upstreamLicense -Algorithm SHA256).Hash -cne (Get-FileHash -LiteralPath $packagedLicense -Algorithm SHA256).Hash) { throw 'Upstream license bundle differs from source.' }
     # Prove public dependency metadata before removing the isolated restore graph.
     Get-ChildItem -LiteralPath (Join-Path $out 'app') -File -Recurse -Filter '*.pdb' | Remove-Item -Force
     $approved=& $node.Source (Join-Path $PSScriptRoot 'PrivacyScan400.js') --prove $out (Join-Path $clean 'obj\project.assets.json')
