@@ -1,0 +1,88 @@
+name: Windows audit and offline regression
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: SQLite and signed-channel fixtures
+        shell: pwsh
+        run: |
+          python tests/history170_sql_test.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python tests/publiccache402_sql_test.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python tests/update_channel404_test.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Build and isolated audit
+        shell: pwsh
+        run: ./Audit-Windows.ps1 -OfflineOnly -OutputDirectory "${{ runner.temp }}/scps-audit"
+      - name: Verify clean compiled candidate and extracted archive (no publication)
+        shell: pwsh
+        run: ./Build-Release.ps1
+      - name: Locate Inno Setup 6
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          if (!(Test-Path $iscc)) { throw 'Compiler not found' }
+      - name: Build graphical installer candidate
+        shell: pwsh
+        run: ./Build-Setup.ps1
+      - name: Clean-runner installation and removal smoke test
+        shell: pwsh
+        run: ./Test-Setup.ps1
+      - name: Capture actual isolated interface
+        shell: pwsh
+        run: |
+          $exe = @(Get-ChildItem dist -Directory | ForEach-Object { Join-Path $_.FullName 'app/SteamCardProfitScanner.exe' } | Where-Object { Test-Path $_ })
+          if ($exe.Count -ne 1) { throw 'Expected one published executable' }
+          ./Capture-Screenshots.ps1 -Exe $exe[0] -OutputDirectory "${{ runner.temp }}/scps-screenshots"
+      - name: Upload actual isolated screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: scps-isolated-ui-screenshots
+          if-no-files-found: error
+          path: ${{ runner.temp }}/scps-screenshots
+      - name: Upload compiled candidate (not accepted for public release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: scps-windows-candidate-not-accepted
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/*-Setup-win-x64.exe
+            dist/*-Setup-win-x64.exe.sha256
+      - name: Generate per-requirement evidence matrix
+        if: always()
+        shell: pwsh
+        run: |
+          $dir = "${{ runner.temp }}/scps-audit"
+          if (Test-Path $dir) { node GlobalCoverage400.js $dir }
+      - name: Upload audit diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-audit-diagnostics
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/scps-audit.zip

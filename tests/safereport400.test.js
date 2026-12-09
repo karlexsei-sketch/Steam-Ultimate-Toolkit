@@ -1,0 +1,20 @@
+'use strict';
+const {project}=require('../SafeReport400'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
+const {currentRelease}=require('../acceptance390');
+const d=fs.mkdtempSync(path.join(os.tmpdir(),'scps-safe-test-'));
+try{const put=(n,x)=>fs.writeFileSync(path.join(d,n),JSON.stringify(x));
+const secret='PRIVATE_ACCOUNT_TOKEN_123';
+put('audit-manifest.json',{release:currentRelease()});
+put('results.json',[{name:'build',state:'PASS',details:secret},{name:secret,state:'PASS'}]);
+put('authorized-readonly.json',{release:currentRelease(),completed:true,results:[{Scenario:'История покупок Steam',State:'FAIL',Evidence:'InvalidDataException',token:secret},{Scenario:'Сессия Steam',State:'PASS',Evidence:secret},{Scenario:'Структурированная история рынка',State:'FAIL',Evidence:'MARKET_ROWS_MISSING'},{Scenario:'Библиотека Steam',State:'FAIL',Evidence:'PURCHASE_ROWS_MISSING'+secret},{Scenario:secret,State:'PASS'}]});
+put('offline-groups.json',[{name:'LedgerSync170.Tests',pass:true,details:secret},{name:secret,pass:true}]);
+put('public-services.json',{checks:[{Source:secret,State:'PASS'},{Source:'Steam Store (782330 / KZ)',State:'PASS',Evidence:secret}]});
+fs.writeFileSync(path.join(d,'build.log'),`${["C:","Users",secret].join(String.fromCharCode(92))}\\HistoryImport401.cs(35,17): error CS0136: ${secret} [C:\\${secret}\\app.csproj]\n${["C:","Users",secret].join(String.fromCharCode(92))}.cs(1,1): error CS1002: ${secret}\n`);
+put('global-summary.json',{release:currentRelease(),authorizedState:'COMPLETED',details:secret});
+const r=project(d);assert.equal(r.authorizedState,'COMPLETED');assert.deepEqual(r.buildDiagnostics,[{stage:'build',severity:'error',code:'CS0136',file:'HistoryImport401.cs',line:35},{stage:'build',severity:'error',code:'CS1002',file:null,line:null}]);assert.equal(r.requirements.length,82);assert.equal(r.requirements.find(x=>x.id==='B05').status,'FAIL');assert.equal(r.live[0].code,'InvalidDataException');assert.equal(r.live[1].code,null);assert.equal(r.live[2].code,'MARKET_ROWS_MISSING');assert.equal(r.live[3].code,null);assert.equal(r.live.length,4);assert.equal(r.stages.length,1);assert.equal(r.offline.length,1);assert.equal(r.public.length,1);assert.ok(!JSON.stringify(r).includes(secret));
+put('authorized-readonly.json',{release:currentRelease(),completed:false,results:[]});assert.equal(project(d).authorizedState,'UNKNOWN');
+put('global-summary.json',{release:currentRelease(),authorizedState:'TIMEOUT'});assert.equal(project(d).authorizedState,'TIMEOUT');
+put('global-summary.json',{release:currentRelease(),authorizedState:secret});assert.equal(project(d).authorizedState,'UNKNOWN');
+put('audit-manifest.json',{release:'0.0.0'});put('authorized-readonly.json',{release:'0.0.0',completed:true,results:[]});
+const stale=project(d);assert.equal(stale.stages.length,0);assert.equal(stale.offline.length,0);assert.equal(stale.public.length,0);assert.equal(stale.buildDiagnostics.length,0);assert.equal(stale.liveCompleted,false);
+}finally{fs.rmSync(d,{recursive:true,force:true});}

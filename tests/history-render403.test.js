@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const script=read('HistoryImport401.cs').match(/MarketRenderScript="""\s*([\s\S]*?)\s*""";/)[1];
+const fields={'.market_listing_listed_date_combined':['1 Dec / 2 Dec'],'.market_listing_item_name':['Item'],'.market_listing_game_name':['Game'],'.market_listing_price':['1.00 EUR'],'.market_listing_gainorloss':['+']};
+const row=(f=fields)=>({id:'history_row_1',querySelectorAll:s=>(f[s]||[]).map(textContent=>({textContent}))});
+const good={success:true,start:0,total_count:1,results_html:'<html>fixture</html>'};
+const loc={protocol:'https:',host:'steamcommunity.com',pathname:'/market/myhistory/render/'};
+function run(payload=good,rows=[row()],location=loc){return JSON.parse(JSON.stringify(vm.runInNewContext(script,{location,document:{querySelector:()=>({textContent:JSON.stringify(payload)}),createElement:t=>{assert.equal(t,'template');return {content:{querySelectorAll:()=>rows}};}}})));}
+assert.deepEqual(run(),{Rows:[{RowId:'history_row_1',Date:'1 Dec / 2 Dec',Item:'Item',Game:'Game',Price:'1.00 EUR',Direction:'+'}],Truncated:false});
+assert.equal(run({...good,total_count:20}).Truncated,true);
+assert.deepEqual(run({...good,total_count:0},[]),{Rows:[],Truncated:false});
+assert.equal(run({...good,total_count:20},[]),null);
+assert.equal(run({...good,total_count:0}),null);
+assert.equal(run({...good,success:false}),null);
+assert.equal(run({...good,start:10}),null);
+assert.equal(run({...good,total_count:'1'}),null);
+assert.equal(run(good,[row({...fields,'.market_listing_price':['1','2']})]),null);
+assert.equal(run(good,[row()],{...loc,host:'example.com'}),null);
+assert.equal(run(good,[row()],{...loc,pathname:'/market/'}),null);
+assert.match(read('GlobalAudit400.cs'),/HistoryStage401/);assert.match(read('SafeReport400.js'),/PURCHASE_ROWS_MISSING/);
+console.log('PASS: 11 history render fixtures; safe diagnostic wiring; no live Steam test');

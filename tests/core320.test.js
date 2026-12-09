@@ -1,0 +1,38 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const program=read('Program.cs'),session=read('SteamSession126.cs'),account=read('Account110.cs'),probe=read('Session320.cs'),store=read('Store320.cs'),tree=read('AuditTree320.cs'),tray=read('AuditTray307.cs'),audit=read('Audit-Windows.ps1');
+const checks=[
+()=>assert.doesNotMatch(account,/SignOut\(\);await SignIn/),
+()=>assert.doesNotMatch(read('Features09.cs'),/SignOut\(\);await SignIn/),
+()=>assert.match(account,/await SignIn\(true,target\)/),
+()=>assert.match(program,/Session320.CanSelect\(previous,target320,allowSwitch320,AccountData110.Accounts\(\)\)/),
+()=>assert.match(program,/previous!=null&&previous!=signed.Id&&Application.Current.Windows/),
+()=>assert.ok(program.indexOf('LocalState.Write("last-session130.json",signed.Id)')<program.indexOf('steamId=signed.Id')),
+()=>assert.match(session,/if\(!allowSwitch320&&preferred!=null\)\{expected=preferred;\}/),
+()=>assert.match(session,/if\(expected==null\)/),
+()=>assert.match(probe,/known.Contains\(target,StringComparer.Ordinal\)/),
+()=>assert.match(probe,/using var lease=SessionCoordinator160.Enter\(\)/),
+()=>assert.match(probe,/Probe154\(core,"steamcommunity.com",token\)/),
+()=>assert.match(probe,/Probe154\(core,"store.steampowered.com",token\)/),
+()=>assert.match(probe,/CheckExpected154\(community,id\)/),
+()=>assert.match(probe,/CheckExpected154\(store,id\)/),
+()=>assert.match(probe,/if\(community==null&&store==null\)return null/),
+()=>assert.doesNotMatch(probe,/steamId\s*=|LocalState.Write\(/),
+()=>assert.match(account,/sessionLife320.Cancel\(\)/),
+()=>assert.match(read('AccountIsolation401.cs'),/Session320.RequireLibrarySnapshot\(LocalState.Read<int\[\]>/),
+()=>assert.match(probe,/received.Count<previous.Count/),
+()=>assert.match(tray,/treeObservedAverageCpuPercent=AuditTree320.Average\(tree\)/),
+()=>assert.match(store,/Store3112.LinkTitle\(anchor,game\)/),
+()=>assert.match(store,/nodes.Length!=1\|\|!StoreLive222.Matches/),
+()=>assert.match(store,/labels.All\(x=>StoreLive222.Matches\(x,game\)\)/),
+()=>assert.match(tree,/finally\{CloseHandle\(handle\);\}/),
+()=>assert.match(tree,/ToDictionary\(x=>\(x.Pid,x.StartTicks\)\)/),
+()=>assert.match(tree,/if\(started<earliest\)/),
+()=>assert.match(tray,/treeSamples=tree.ToArray\(\)/),
+()=>assert.match(tray,/AuditTree320.Capture\(process.Id\)/),
+()=>assert.match(audit,/\$m.treeSamples\).Count -ne 181/),
+()=>assert.match(read('Audit301.cs'),/treeFixture=AuditTree320.Measure/),
+()=>assert.match(read('SelfTests.cs'),/Check\("Session320.Tests",Session320.Tests\)/),
+()=>assert.match(read('SelfTests.cs'),/Check\("AuditTree320.Tests",AuditTree320.Tests\)/),
+()=>assert.match(read('SelfTests.cs'),/Check\("Store320.Tests",Store320.Tests\)/)
+];for(const check of checks)check();console.log(`PASS: ${checks.length}/${checks.length} v3.2.0 wiring assertions (static; C# and Windows not executed)`);

@@ -1,0 +1,633 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "path": "ACCEPTANCE_RESULTS_V390.csv",
+      "sha256": "eeca96f2ab1aca019f9670ddfb86dc3c665069f9be307abb7e422507e1c484be"
+    },
+    {
+      "path": "Account110.cs",
+      "sha256": "1e8f9310bea54e5c1d53ff0b67133793636619f61bd17fb29d795c30528ab6df"
+    },
+    {
+      "path": "AccountIsolation401.cs",
+      "sha256": "99c4769406f8e3bd2e50f04dc63a246c07a14bec95268cc4dd3ab6c0163b2405"
+    },
+    {
+      "path": "Achievement230.cs",
+      "sha256": "eb5db9372072780d34808cb8875eb9caaa60792c630051ba4bf6a7f416e25f40"
+    },
+    {
+      "path": "Achievement303.cs",
+      "sha256": "8cd86d8de8d7c18b2967a3d95437daab7e76c38451026cbe1db93e50b84ac2b5"
+    },
+    {
+      "path": "Achievement315.cs",
+      "sha256": "90704c690e3fd6c4e9338133e5998c8ef7f0827761ae882f11b2a2003ec32f63"
+    },
+    {
+      "path": "AchievementManager152.cs",
+      "sha256": "569ee4540cfb5535ea33aece94af39e043e8c140c4340916c1a60da27f15d9b2"
+    },
+    {
+      "path": "Advanced.cs",
+      "sha256": "55ac72838846edc8897f6db4b4270681501ade1291a23279e3d504f97a5262b7"
+    },
+    {
+      "path": "Analytics120.cs",
+      "sha256": "1d78b3ef638704f20cb48873f9c253b3d92a18bf90e014fe1ab3ee8d36f3192a"
+    },
+    {
+      "path": "Audit301.cs",
+      "sha256": "22714eb79c7e481ca637ea82ce78c9726a4340c838a271a1bda857d0da9ca2cf"
+    },
+    {
+      "path": "AuditLifecycle320Rc2.cs",
+      "sha256": "c2e501fdec28386c4b6210a1b244c1d1802528118a6f2d6fcd2d6fb4dc8b29fa"
+    },
+    {
+      "path": "AuditMemory320Rc3.cs",
+      "sha256": "6da24d47a33d89af862912daa8b0f453409c33633c4d4735cd6ff1fd801182e3"
+    },
+    {
+      "path": "AuditPublic303.cs",
+      "sha256": "a80d74c0e101aa389adc11a600d0ebac9d3b2c817a6d75c91103b318051234d0"
+    },
+    {
+      "path": "AuditSqlite302.cs",
+      "sha256": "3fb0bd1def262423d03f01937f923e1f353ebf99315bdbb6ecc906bb7f0ec0a5"
+    },
+    {
+      "path": "AuditTray307.cs",
+      "sha256": "88ba61925cb5b4848a945094013a0b021587a95805a582ca34a06fc2e3f2a044"
+    },
+    {
+      "path": "AuditTree320.cs",
+      "sha256": "dde7f67a92c5f821be626b85f6522aef37589c13bc6d8e2cde86fb36d1a67f37"
+    },
+    {
+      "path": "AutoUpdate404.cs",
+      "sha256": "0dfab724511b01b5278a8ef85b6b6c66a91bf3a2e6984c89a9647943d26d35bb"
+    },
+    {
+      "path": "Backup240.cs",
+      "sha256": "cd4db55068c0835767c9fcf9a25350d6ac0bb6c45e4844788cc48d0a98bd0b27"
+    },
+    {
+      "path": "BadgeCalculator.cs",
+      "sha256": "8330925f47f9becd1c19cff44a8937556c3698f1c1a9f2290418a4bd9cf6a3f5"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "934a2d43f5f1d58aa05c8ec3ef9de0fec27101af0ccb8eb6bd3be9e6c86a1bd4"
+    },
+    {
+      "path": "Consolidation151.cs",
+      "sha256": "d602b8ac3712e299717ad09ef2f2bfda94d2a6150f4abf2cca2735cef103c4aa"
+    },
+    {
+      "path": "Cooldown157.cs",
+      "sha256": "c20ce35732a9e620c9c783d873daed451612c827c5f3cf72d56fe609ae905767"
+    },
+    {
+      "path": "CorePlus290.cs",
+      "sha256": "a1c227fd48c188d0c2414a374a67bd51583bb4ef19e2c19b62e114f1863805c6"
+    },
+    {
+      "path": "Developer250.cs",
+      "sha256": "e97d7bc1ded1670fc1039b9db3af8ade1363874d9eabff862c473cd01754ac3f"
+    },
+    {
+      "path": "DirectStatus112.cs",
+      "sha256": "9046b9cae632411ec676a2f9b7fe621619ff8422be51dbe5c901b71e3a120525"
+    },
+    {
+      "path": "DiscordPresence290.cs",
+      "sha256": "e4adaca327cf404e01c40ecb183b804518628232d0fb376b2ea3bccb9e506994"
+    },
+    {
+      "path": "Extensions121.cs",
+      "sha256": "2c554a8041673f92401f851862ad536814dce01376e8d26363b420d34a739826"
+    },
+    {
+      "path": "FAQ.md",
+      "sha256": "f9aebd74a0e74698990253e31e7fea8f07c9b0bb83a677b05f0f7a1e5f8e56d9"
+    },
+    {
+      "path": "Farm104.cs",
+      "sha256": "ecf57fcc1a81a1ca1ba971f1ad6bf129b39950f56462ead99d6f923bd89aa157"
+    },
+    {
+      "path": "Features09.cs",
+      "sha256": "0c2e3f16fd2ee6d801fd2a141bf37e56465da7b62975bd1c2fe39ef2dc999857"
+    },
+    {
+      "path": "Features10.cs",
+      "sha256": "bbcbabecccd23719c803811d21cb6f01472dc5c71dfebf18888e671dd00cb3a1"
+    },
+    {
+      "path": "Fixes121.cs",
+      "sha256": "921610528199618c80afdc87f9dc587229dc88585107492d9ad456431681569b"
+    },
+    {
+      "path": "Fixes152.cs",
+      "sha256": "44c6c982ee21d525ebee2679eb5d033c9f676e9063b73c8bfa0b5e917059138f"
+    },
+    {
+      "path": "GameSearch156.cs",
+      "sha256": "cb1eef00d94959f039f14f4d9c530eaf1f6eb1ece471b676248cfcf20ccd76bd"
+    },
+    {
+      "path": "GlobalAudit400.cs",
+      "sha256": "a44f4ea3dbd35d6d5cb1be5b83814b04056ae045f89dd4debf9aa113b2d3d6ed"
+    },
+    {
+      "path": "GlobalUsings.cs",
+      "sha256": "a71f08ad4422352440d631f8c6bb27e9cabfae56236d9a5d35eb92c5208aa10c"
+    },
+    {
+      "path": "Headers402.cs",
+      "sha256": "270cb9b2da70ae4b86f48283dcdc381bac4b8e59a670ff677ff2eac62f0c4d9a"
+    },
+    {
+      "path": "HistoryImport401.cs",
+      "sha256": "20ee3371e830460530ab4da6ee87f54e1f11b6be8ff7c49b0691f4de0ee2bc8e"
+    },
+    {
+      "path": "Hours105.cs",
+      "sha256": "e1cbe158c4ecbaa0f85146668796dd345922ad48be23f43fff35e7b666229d15"
+    },
+    {
+      "path": "Icons141.cs",
+      "sha256": "c2de73cbd21c9d5a90e9e12e6db647050935f48eb1dc5601730e3653d777715c"
+    },
+    {
+      "path": "IdleWorker104.cs",
+      "sha256": "75ba16d970ab3e6df218f9f718a501632009663d6aa5e2ca36832f8bac2cf902"
+    },
+    {
+      "path": "Install.cmd",
+      "sha256": "5e67ddf09fc927b92ba8484ad7605d079a2f15d1c5d7dc3e00a96023f9dea34d"
+    },
+    {
+      "path": "Install.ps1",
+      "sha256": "9fa4eda6dff46a960aacd944d5e6c1108258cc4b4445419edc1c4db43422c181"
+    },
+    {
+      "path": "Inventory210.cs",
+      "sha256": "ac79895fd326efc118cf322d38ec80f8ba81e682790570269f3d6eb800f6f3aa"
+    },
+    {
+      "path": "InventoryMonitor350.cs",
+      "sha256": "7cedf58847f06536f2c03b1dbdca589714e1d7dcb1f28c855fd9e9186a837c0b"
+    },
+    {
+      "path": "LICENSE-NOTICE.md",
+      "sha256": "1fb3bbcebad20565c3d78dacbd7c29945c6a08e76512859a92f48fafebe42c6d"
+    },
+    {
+      "path": "LICENSES/IdleMaster-GPL-2.0.txt",
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+    },
+    {
+      "path": "LICENSES/SteamKit2-LGPL-2.1.txt",
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+      "path": "Ledger310.cs",
+      "sha256": "ba121e4011daf7b17493b3068f9e70a214f9da26e10f4d9ae61f1a166565be8f"
+    },
+    {
+      "path": "Ledger314.cs",
+      "sha256": "abcfefedc01739c3db8a9915510d18b366a9e2c0b856022eb4a1e392c4072ea2"
+    },
+    {
+      "path": "Ledger315.cs",
+      "sha256": "549b0acf625af7b6bc09161a5d54c71628f642dc0daad1edb9d6634b9c460a48"
+    },
+    {
+      "path": "Ledger316.cs",
+      "sha256": "d9f6a393f99903c85bce5212754457c6f716f23bb9d48c8fd96b5f4278856f23"
+    },
+    {
+      "path": "Ledger318.cs",
+      "sha256": "ec9a8f26518a5b07ecd68b645dfb182fa9ba0c48b8cf87cd1db91bb6e395462b"
+    },
+    {
+      "path": "Ledger319.cs",
+      "sha256": "bbc0a6abaeebeca8a1a55b1b570a379f445cb4952fd19b49398602df5b39515d"
+    },
+    {
+      "path": "LedgerBatch306.cs",
+      "sha256": "3bbf48bee2d66364a93ad82a0e2f8606951202596dcaad48763939fec55cdc52"
+    },
+    {
+      "path": "LedgerFiles311.cs",
+      "sha256": "94e00faea8602b67bcc12368d703096570c6374260fddba02cd03a52002f16a5"
+    },
+    {
+      "path": "LedgerLease313.cs",
+      "sha256": "e51db77827f0fed128c6e05c39b493cb0b40070d22953250bb5afeeb1fc54db2"
+    },
+    {
+      "path": "LedgerRecovery309.cs",
+      "sha256": "43fd57af1225ec071e488f1c1e5270a1c407953fef39232bd69f8de8207ab97e"
+    },
+    {
+      "path": "LedgerSafety312.cs",
+      "sha256": "69f7a2aab945a255249e9138def875d59c5af1f9b65d8a43164f9fbf91e55445"
+    },
+    {
+      "path": "LevelUp123.cs",
+      "sha256": "ad405aa95ff84010f536714bd7b8e32a1b1c2740c531fd90dd24dde7968f7afd"
+    },
+    {
+      "path": "LibraryData400.cs",
+      "sha256": "566081c7988cd68f86d437514a1bb14c68ac849506a09ceec95a84f230051f32"
+    },
+    {
+      "path": "LibraryHttp145.cs",
+      "sha256": "389dd1d51ec940696115d4c4098a51c5f65290eb83cb22e9e61e30c1224de909"
+    },
+    {
+      "path": "LibraryMetadata401.cs",
+      "sha256": "23b56949606b732c0115f71be5c4b608e4de958cc348092a6c933b54344b726c"
+    },
+    {
+      "path": "LibraryNames394.cs",
+      "sha256": "ef5773160c79017ab6095401ea74089108c49a39264b298c1861a1673f7ea8cd"
+    },
+    {
+      "path": "LibraryPlus270.cs",
+      "sha256": "2b32b099e8ae6a237311d6dd8537ee4f70eb10dbef00954338c2e5a0f049bb2a"
+    },
+    {
+      "path": "LibraryPro180.cs",
+      "sha256": "91c3b84ce11f67afc53b79887767473d78c14767a8316842943b249f32d76156"
+    },
+    {
+      "path": "LibraryRefresh144.cs",
+      "sha256": "babda9880b7c8e2e9f8019ef1a57b86152dffa66b153b069510454e58a5acada"
+    },
+    {
+      "path": "LibrarySize390.cs",
+      "sha256": "be0f06420567e38e160d9836588055f7bf9cf0e8333bfd186ddae700a43f485a"
+    },
+    {
+      "path": "LocalLibrary160.cs",
+      "sha256": "81465e6bb6bb53e2d1a2237715393f2bb8973e4da5a07812f826e16117dbb0b2"
+    },
+    {
+      "path": "Locales130.tsv",
+      "sha256": "4410ea3704ebc7ba959e74af3cb0d0722bf785863585063e4d04f33453706396"
+    },
+    {
+      "path": "Localize130.cs",
+      "sha256": "1f95c3f8aa24c0d8cbc543b6a434efc15561cf6154c41e022d554f933a476417"
+    },
+    {
+      "path": "MarketAnalytics161.cs",
+      "sha256": "9e3266577bf363c3311ee0559a076d3f14109f22bc74768bcb459ceb8cd214ab"
+    },
+    {
+      "path": "MarketHistory170.cs",
+      "sha256": "631acade94f375430deea3b3e3a6e4b55c3849f38d28e23bf5c804d5aa943da8"
+    },
+    {
+      "path": "MarketHistoryUi170.cs",
+      "sha256": "85664cef132335193db5721e74f2175d35e68ceee7eb19ccff9eb4318126db27"
+    },
+    {
+      "path": "MarketImport401.cs",
+      "sha256": "9fe388b6577ef08a175f4adf9d388a1c43bbefe09083b75055875a5d333cdcb0"
+    },
+    {
+      "path": "MarketPlus280.cs",
+      "sha256": "598e7c9603ed1aa4c8ce4e045310b92d07d074df8cdf8bdc631aeabf171dd5e4"
+    },
+    {
+      "path": "Modules140.cs",
+      "sha256": "1c8612b4a9184692e3ae97bb78e3859a33a1b2ade78b3010cca7e0b13af78ac3"
+    },
+    {
+      "path": "Navigation140.cs",
+      "sha256": "d25c0c8b3b179ecc58b85374f56103f4d4ba5b89a0690429eb1e1fc188df98ed"
+    },
+    {
+      "path": "Notification402.cs",
+      "sha256": "405ac6639e9ec711565aa4bda9e61aff7ac4f488a2c7ec93e210387525d3813c"
+    },
+    {
+      "path": "PLUGIN_SDK_RU.md",
+      "sha256": "34a809702de6e9baba626c0b07d21113690da0b6767ebae9eb40484b39494328"
+    },
+    {
+      "path": "PRIVACY.md",
+      "sha256": "48500cc905e979ec9cd63a884b914d1d36fc2af0d417efa340cc5cd298888f85"
+    },
+    {
+      "path": "PRIVACY.ru.md",
+      "sha256": "70d7a1e96be76038953e3acf3625bfc0b7adbd4984a46cec7981c5e9f9720135"
+    },
+    {
+      "path": "PRIVACY_RELEASE_RU.md",
+      "sha256": "08d90357f44a82365620fdc65614582453ea24065555d1eda521ccd8eea07f42"
+    },
+    {
+      "path": "PluginCenter260.cs",
+      "sha256": "35a857039d8a64884a21b5fe1e6cccecf29ee0284798199c6419a612802ec99a"
+    },
+    {
+      "path": "PluginFiles390.cs",
+      "sha256": "c429ed10e7a7c4c85427ddeaa8c81ea2bad1c8f309af68e126e4bc9a879cf3c2"
+    },
+    {
+      "path": "PluginSandbox401.cs",
+      "sha256": "6ec28b2ac199c58c3417fa1f4a2eba581829dc05abcda5f0f1e9c827769b1ee2"
+    },
+    {
+      "path": "PluginWorker130.cs",
+      "sha256": "7a7ad7cdf24d449f4029f7c64c5e3bd89a91295d4d3af4b89a9c2e198af21aee"
+    },
+    {
+      "path": "Pro150.cs",
+      "sha256": "07298338257d758951bd76795a7b2d94c351dc8c91ac1fdf7dc0b368fe8e460c"
+    },
+    {
+      "path": "ProfileDiscount153.cs",
+      "sha256": "3798d7b389028fc7be6f7e9144977d4ae5c97dc1c1ab9472bbc39c217e9b36a8"
+    },
+    {
+      "path": "Program.cs",
+      "sha256": "30dd6ad4210e1aff60040b9bbc475ceb3a8688f7af279997b76ec9227210146f"
+    },
+    {
+      "path": "PublicCache402.cs",
+      "sha256": "c384515f714c977a63ddb3ce1c9c2d9d98bf0857f6db9e51d472b73df0cc802c"
+    },
+    {
+      "path": "PurchaseBasket.cs",
+      "sha256": "fa451d5d0eb19f148beba96d12c21caee8828acc6ef95b52aec4ecf1b10fbecb"
+    },
+    {
+      "path": "README.md",
+      "sha256": "fa02c2b93a9f61f63b756c30de09ebd0e4671e2cd20b44a1cf614d5f617615b0"
+    },
+    {
+      "path": "README.ru.md",
+      "sha256": "35327b51246a4dde241058fef345a7a69a9a463a635e3f30ea8d9fd613b19f1d"
+    },
+    {
+      "path": "README_RU.md",
+      "sha256": "8d147fb2fd253ba91a246f3c682db3f9a8c64ae5770ce98f5bc686cdfa8557bb"
+    },
+    {
+      "path": "RELEASE_SIGNING_RU.md",
+      "sha256": "b3fff2e58e9eaba7982c233ddc4f70a1272417af2219fbb712bcbfe6db3b1614"
+    },
+    {
+      "path": "ROADMAP_82_RU.md",
+      "sha256": "79db5dbbe1ccdfe989781b36866052edc79c69f5e92b3a4db41f9f28ff3af18e"
+    },
+    {
+      "path": "Regression300.cs",
+      "sha256": "2aefce784499ad4ee88a93556ad214d47958c36747716ddc2dd353fee526158a"
+    },
+    {
+      "path": "ReleaseManifest390.ps1",
+      "sha256": "330fec22d0d0a103dd5b2aefa480f94f914d63e041d49860efa4fc197b59e446"
+    },
+    {
+      "path": "RestoreTransaction155.cs",
+      "sha256": "3014012c7b95a785142ce6405352d5a73035b28305c4aff9f0b47e4c46964509"
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "c2fc23376dbf2f5962da7b051b3293094f53cdf1de707ff7eb473bfd7bf7b370"
+    },
+    {
+      "path": "Safety317.cs",
+      "sha256": "1b4d09176d15c383106072965c0f3337975170916e1b993b4a15ff006faf4e45"
+    },
+    {
+      "path": "Scanner.cs",
+      "sha256": "de76cb60ba5b8cb4e5dd862bb47114f81d8f4cdc61ae3c83c815840f6064d778"
+    },
+    {
+      "path": "Security200.cs",
+      "sha256": "6853313b9ce7b432540f8c5db5dd862471cf3b8e8df4605577f5e15fcda9c500"
+    },
+    {
+      "path": "SelfTests.cs",
+      "sha256": "31b4e3e695cf876b85bae5168bf0b2bc9b027b5d9eca0c5be35f4a704a0083fd"
+    },
+    {
+      "path": "Session320.cs",
+      "sha256": "c86e63fd482bcd776625fd2be9dd8ec8c9b023256d8d4ce885accd84b5bad017"
+    },
+    {
+      "path": "SessionGuard155.cs",
+      "sha256": "1dc863b065b17cac9b213d03d811f90af4286ff909cb2175bdef3e6df0f8bfb1"
+    },
+    {
+      "path": "Shortcuts111.cs",
+      "sha256": "b63ffe0c99882e248688e77e5ecfc5508de7688ce0e60ee338743b83e56177ad"
+    },
+    {
+      "path": "SignedRelease390.cs",
+      "sha256": "218321e353e1afbaf3119d5136b89ee7e2963eb843bb2e3e31f8eccd554ebcbc"
+    },
+    {
+      "path": "Social190.cs",
+      "sha256": "c273d1d0238b5ac0dcce8b621fc69f87398d57b1a59bccaafca0c121c96842fa"
+    },
+    {
+      "path": "SocialMonitor350.cs",
+      "sha256": "ecb6dbe30d708865862b328e0a0595026a698183326eedf098b2656b5308bd6d"
+    },
+    {
+      "path": "Stability130.cs",
+      "sha256": "55d88dd18a7cf112baf1009d89f0d8e6b34c0a4c1b8d4fbe3b7072ad4f516f71"
+    },
+    {
+      "path": "SteamAutomation111.cs",
+      "sha256": "95cd58f16e7cef7fd4632914c0a65ef6b9c096f8e454d53f0cdb7b750eaa5062"
+    },
+    {
+      "path": "SteamBrowser.cs",
+      "sha256": "85956c3f8da47436905c25b697fef3795ab679c800700f67ac0368421fb1e81f"
+    },
+    {
+      "path": "SteamCardProfitScanner.csproj",
+      "sha256": "78ce59d536e5fdf77e281aeab2ea6b8fec3cb400be7bba6c3b7e458df6d20e94"
+    },
+    {
+      "path": "SteamCore160.cs",
+      "sha256": "fb8b2570115c8a8c05a7081a171053f72edc26f1e1d53ee31247c1b0d58c8a20"
+    },
+    {
+      "path": "SteamHealth122.cs",
+      "sha256": "27ba33841278fc9c34f1277cf7d6c977ebeb0649a45d8e49514be8034f137d9a"
+    },
+    {
+      "path": "SteamIdentity142.cs",
+      "sha256": "b875c98d5fe7f716611864f5bc9cade1a81585c3a9a0b6ee93d7bb59f4f5e4fe"
+    },
+    {
+      "path": "SteamLibrary.cs",
+      "sha256": "4ea9a2ba8a436d4ce99ca08b3cbd3bd51ba53f4e8e205f2aa0a824e80d476978"
+    },
+    {
+      "path": "SteamLogin.cs",
+      "sha256": "9f6154684a768b8c6d2ad314878ce39a4ced5c4beaba8870e5ee8a2f6198c3ca"
+    },
+    {
+      "path": "SteamSession126.cs",
+      "sha256": "197e4a4fa8ba778e31d5a7aa1bc48b04cbeb2a6b918a64bad2e9187d3dc668a8"
+    },
+    {
+      "path": "Store220.cs",
+      "sha256": "9e20943db82cbfb2f747c445731e305f3da5bc13ca886750e860d8dce07b0b95"
+    },
+    {
+      "path": "Store304.cs",
+      "sha256": "ec63044c2cf494a8d9cd46139a4b852cf6db727b8e4713b77db84529d5ca95ab"
+    },
+    {
+      "path": "Store306.cs",
+      "sha256": "c5ad641bda2147002cbce4a68ec7db934ea0c2ee658c04b5fd22ee11aec174de"
+    },
+    {
+      "path": "Store307.cs",
+      "sha256": "bba2318cb126d7d1a995f2946c6fd8fc50ca091e841dc1f025360b66f53c1b59"
+    },
+    {
+      "path": "Store308.cs",
+      "sha256": "18b0aed2b26407f6ef921e47e27cf2981f63fbf1589b19bd8545abd11c36dc90"
+    },
+    {
+      "path": "Store309.cs",
+      "sha256": "758cbf6758c1b9b32e116bd793637c5b6f200af6c741bd7f64de44c9b5bde543"
+    },
+    {
+      "path": "Store310.cs",
+      "sha256": "2152e6a9683846c5fd01a3295b2984b60d86f9b54bfc7a5b1c83c790f662e7e4"
+    },
+    {
+      "path": "Store3110.cs",
+      "sha256": "2e9c83d6e9f67b58bbd013446571978e79f55583b5dceb09feb1004a0acb0bc5"
+    },
+    {
+      "path": "Store3111.cs",
+      "sha256": "877bbd2f190d8ac2262bcb929fc01a333da2351d617e1bb58b0676b811093ab9"
+    },
+    {
+      "path": "Store3112.cs",
+      "sha256": "059e84d06c51bf7285717cf31bd58337201ae315dc5b74627bad209e41b13a19"
+    },
+    {
+      "path": "Store313.cs",
+      "sha256": "3bebf71744be01f57f76bc1d30992e0dc2447c186507475f06c096f8167f889f"
+    },
+    {
+      "path": "Store314.cs",
+      "sha256": "84355fd136fc1fa88c11e94671a24e7cb97ca30ab09560783e09c42b474afbd0"
+    },
+    {
+      "path": "Store315.cs",
+      "sha256": "db3ab1e8f470f5a0c8347f4722a4f50ed89bc35b09121e5b32f0d4ce397fbed2"
+    },
+    {
+      "path": "Store316.cs",
+      "sha256": "92841231444ba37cae42c8572e309b5282926913239809d573c2f245160e3e70"
+    },
+    {
+      "path": "Store318.cs",
+      "sha256": "f69a489f73c80783b360eb3c14f035778c5ade5c35dd2477fe83c60d40d639d4"
+    },
+    {
+      "path": "Store319.cs",
+      "sha256": "bf4589228305f158f6d0879fc334966bf62b19a6b68365b1eabccd0ca2e64302"
+    },
+    {
+      "path": "Store320.cs",
+      "sha256": "b72a886bdde88ffbd42ab2edbe71a25b71b3a89532e93c6dddeb90e648386469"
+    },
+    {
+      "path": "Store402.cs",
+      "sha256": "37e364195e0c7c737d310a59899ba606cbca64b84c2f89cf7f94408c0d1557c7"
+    },
+    {
+      "path": "StoreCompare221.cs",
+      "sha256": "c7611aa413dd9d318da1e4b97025cac08a0f4e4b03b74f628fed2fc65bd6fd59"
+    },
+    {
+      "path": "StoreContract404.cs",
+      "sha256": "a419dd166cd136c53d709baa3f74ef6e703422096f341ac67d3d9212179a38e1"
+    },
+    {
+      "path": "StoreLive222.cs",
+      "sha256": "027086c80d099d16f5b90e219e4a2ac0d05dbe82e5893de1b1bfc67928d1b0f6"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "cb98b1fefd1036697bfbc7027bae819e86b6f761ec101850f4836948063f89a2"
+    },
+    {
+      "path": "Theme.xaml",
+      "sha256": "ccb16bffc12a810e17af3fb12310495ec0f17692a86a8ddba7d2e05547f21792"
+    },
+    {
+      "path": "Theme110.cs",
+      "sha256": "2cb5bf6a3926dc912993094af67a0b9d273998860caa811717f8a1f04d6ebdbe"
+    },
+    {
+      "path": "Titles402.cs",
+      "sha256": "00a273a3dd0092a0505663c3d90116529e5e611276f0c26897735af426d5cc12"
+    },
+    {
+      "path": "Trading350.cs",
+      "sha256": "ea15475ac1a404d33c26f199aaed3feae259c958f73761b6f7ee81d0b890b11c"
+    },
+    {
+      "path": "Trading350Pages.cs",
+      "sha256": "7df5684a2327aaf220788197aa21e4cdf5e90bf441d29dd666c9551b26da77e8"
+    },
+    {
+      "path": "Trading350Rc7.cs",
+      "sha256": "4771d4c127424836360520294ba1a3624ef06e50ebfa78b39e9c95d8c9844e06"
+    },
+    {
+      "path": "Trading350Rc8.cs",
+      "sha256": "c450f126e9d059d7053c7304296a052f375c935f54b22a6a246abbc2f687b746"
+    },
+    {
+      "path": "Trading350Rc8Ui.cs",
+      "sha256": "b3d4501c7e57936c5ca935e788d2aae279c7ea0607b2999ab486a95293503b04"
+    },
+    {
+      "path": "TradingConfirm350.cs",
+      "sha256": "69afe9e6a0b74c9d0f6367b60293e574c53c9a0a264391ad5118b25c9f6eb264"
+    },
+    {
+      "path": "USER_GUIDE.md",
+      "sha256": "6c4629d7a119c8bebc3cc9da3d74b3ef842854b9a3a032d8a33e8d947628d4f8"
+    },
+    {
+      "path": "USER_GUIDE.ru.md",
+      "sha256": "e5c7a11c7ba916d4657fd47681c0e867d4884e2fd48796616dd887efe4798812"
+    },
+    {
+      "path": "UiState.cs",
+      "sha256": "9e66fad2350d9524a62c1b99d93045d484d1a401af02c9b382eaeaacc02b0e5f"
+    },
+    {
+      "path": "Uninstall.ps1",
+      "sha256": "8979a2a0c8320eaeacc6e4a9bf9416821dbd030fe4194a5933d93fb3cf72d791"
+    },
+    {
+      "path": "WalletCapture390.cs",
+      "sha256": "52f32bd2a1a08cd269906b474ba828f1da3cc34f3d1c982c60df86744ea0adc6"
+    }
+  ]
+}

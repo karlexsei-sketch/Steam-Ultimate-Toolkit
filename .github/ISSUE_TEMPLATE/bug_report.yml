@@ -1,0 +1,30 @@
+name: Bug report / Ошибка
+description: Report a reproducible problem without personal data
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App and Windows version / Версия приложения и Windows
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction / Шаги
+      description: Describe the module and minimal steps. Do not include login data, cookies, codes or private paths.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result / Ожидание и результат
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Конфиденциальность
+      options:
+        - label: I removed personal information and secrets from the report / Личные сведения и секреты удалены.
+          required: true

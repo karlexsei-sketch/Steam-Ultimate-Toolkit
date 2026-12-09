@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const script=read('Trading350Pages.cs').match(/internal const string NextScript="""\r?\n([\s\S]*?)\r?\n""";/)[1];
+const loc={protocol:'https:',host:'steamcommunity.com',pathname:'/market/'};
+function run({location=loc,visible=true,host=true,count=1,classes=['pagebtn'],buttonVisible=true,disabled=false,aria=null}={}){let clicks=0;const b={classList:{contains:c=>classes.includes(c)},getClientRects:()=>buttonVisible?[{}]:[],disabled,getAttribute:s=>s==='aria-disabled'?aria:null,click:()=>clicks++};const h={getClientRects:()=>visible?[{}]:[],querySelectorAll:s=>s==='#my_market_history_btn_next, #my_market_history_pagebtn_next'?Array(count).fill(b):[]};const result=vm.runInNewContext(script,{location,document:{querySelector:s=>host&&s==='#tabContentsMyMarketHistory'?h:null}});return {result,clicks};}
+assert.deepEqual(run(),{result:'clicked',clicks:1});
+for(const opts of [{location:{...loc,host:'steamcommunity.com.evil.test'}},{location:{...loc,protocol:'http:'}},{location:{...loc,pathname:'/market/listings/730/x'}},{host:false},{visible:false},{count:0},{count:2},{classes:['buy']},{buttonVisible:false}])assert.deepEqual(run(opts),{result:'missing',clicks:0});
+for(const opts of [{classes:['pagebtn','disabled']},{disabled:true},{aria:'true'}])assert.deepEqual(run(opts),{result:'disabled',clicks:0});
+const browser=read('SteamBrowser.cs'),model=read('Trading350Pages.cs'),history=read('Trading350Rc8.cs');
+assert.match(browser,/SessionGuard155\.Verify\(c,browserProfile,ct\);Check\(\);[\s\S]*?ExecuteScriptAsync\(Trading350Pages\.NextScript\)/);
+assert.match(browser,/pages\.Any\(p=>Trading350Pages\.SameRows\(p,next\)\)/);
+assert.match(browser,/candidate!=null&&Trading350Pages\.SameRows\(candidate,next\)/);
+assert.match(browser,/c\.NavigationStarting\+=OnNavigate/);
+assert.match(browser,/LedgerSafety312\.ExportOutsideProfile\(LocalState\.Folder,save\.FileName,bytes\)/);
+assert.match(model,/Ledger316\.UniqueFields\(root\)/);
+assert.match(history,/pages\.AddRange\(Trading350Pages\.Decode/);
+assert.match(read('Account110.cs'),/!duplicateIds\.Contains\(x\.Id\)&&x\.Enabled/);
+assert.match(read('Analytics120.cs'),/!duplicateIds\.Contains\(x\.Id\)&&x\.Enabled/);
+assert.match(read('SelfTests.cs'),/Check\("Trading350Pages.Tests",Trading350Pages.Tests\)/);
+console.log('PASS: 13 synthetic next-control fixtures and 10 integration guards');

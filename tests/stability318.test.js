@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const store=read('Store318.cs'),compare=read('StoreCompare221.cs'),live=read('StoreLive222.cs'),region=read('Store308.cs'),ledger=read('Ledger318.cs'),index=read('MarketHistory170.cs'),ui=read('MarketHistoryUi170.cs'),self=read('SelfTests.cs');
+const checks=[
+()=>assert.match(store,/headings.Length!=1\|\|!StoreLive222.Matches/),
+()=>assert.match(store,/Array.IndexOf\(text,"Активация:"\)/),
+()=>assert.match(store,/!text\[a\+1\].Equals\("Steam"/),
+()=>assert.match(store,/if\(r!=a\+2\)return null/),
+()=>assert.match(store,/Array.IndexOf\(text,"Язык:",r\+1\)/),
+()=>assert.match(store,/parts.Any\(p=>!codes.Any\(c=>Match\(p,c\)\)\)/),
+()=>assert.match(store,/Store315.ExactCountry\(label,code\)/),
+()=>assert.match(store,/DeclaredRegion=declared/),
+()=>assert.match(store,/Store308.Comparable\(enriched,"KZ"\)/),
+()=>assert.match(live,/Store318.SteamBuyEvidence\(offer,html,game,region\)/),
+()=>assert.match(live,/x.Shop=="KupiKod"\|\|x.Shop=="SteamBuy"/),
+()=>assert.match(store,/!Store307.SameTitle\(Text\(heads\[0\]\),expected\)/),
+()=>assert.match(store,/block.Descendants\(\).Take\(301\).Count\(\)>300/),
+()=>assert.match(store,/buttons\[0\].Attributes\["disabled"\]!=null/),
+()=>assert.match(store,/texts\[method\+1\]!="Ключ активации"/),
+()=>assert.match(store,/Store319.PlayerokPrice\(texts\)/),
+()=>assert.match(compare,/hits.Count==0&&!explicitOffer&&playerokPage&&Store318.PlayerokCard/),
+()=>assert.match(compare,/playerokPage:shop.Name=="Playerok"/),
+()=>assert.match(region,/shop.Name=="Playerok".*\/products\//),
+()=>assert.match(ledger,/!Ledger316.UniqueFields\(doc.RootElement\)/),
+()=>assert.match(index,/Ledger318.Decode<LedgerImport10>\(LedgerRecovery309.NormalizeJson\(bytes\)\)/),
+()=>assert.match(index,/Ledger318.Decode<LedgerEntry\[\]>\(LedgerRecovery309.JsonBytes\(file\)\)/),
+()=>assert.ok(index.indexOf('var validatedLedger=')<index.indexOf('using var db=new SqliteConnection')),
+()=>assert.match(ui,/Ledger318.Decode<LedgerImport10>\(LedgerRecovery309.JsonBytes\(backupPath\)\)/),
+()=>assert.match(ledger,/!File.ReadAllBytes\(path\).SequenceEqual\(corrupted\)/),
+()=>assert.match(self,/Check\("Store318.Tests",Store318.Tests\)/),
+()=>assert.match(self,/Check\("Ledger318.Tests",Ledger318.Tests\)/)
+];for(const check of checks)check();console.log(`PASS: ${checks.length}/${checks.length} stability wiring assertions (static; Windows runtime not executed)`);

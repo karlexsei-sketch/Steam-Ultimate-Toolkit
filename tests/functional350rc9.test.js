@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const m=read('InventoryMonitor350.cs'),a=read('Account110.cs'),v=read('MarketPlus280.cs'),p=read('Analytics120.cs'),b=read('Trading350Rc8Ui.cs');
+assert.match(m,/IntervalMinutes>=30/);
+assert.match(m,/StillCurrent\(due,ReadTasks110\(\)\)/);
+assert.match(m,/latest\.At!=snap\.At\|\|!latest\.Rows\.SequenceEqual\(snap\.Rows\)/);
+assert.match(m,/Check\(\);if\(q!=null\)LocalState\.Write\(file,updated\);LocalState\.Write\(key,history\)/);
+assert.match(a,/RunInventoryMonitor350\(due,shutdown110\.Token\)/);
+assert.match(a,/failed&&\(InventoryMonitor350\.Valid\(due\)\|\|SocialMonitor350\.Valid\(due\)\)\?Math\.Max\(60,x\.IntervalMinutes\)/);
+assert.match(v,/ConfigureInventoryMonitor350\(id,app,cc,Cur120\(cur\),true\)/);
+assert.match(p,/QuoteOrder\(due\.Hash,due\.Country,due\.Currency,MinFee\(\),op\.Token,due\.AppId\)/);
+assert.match(p,/op\.Token\.ThrowIfCancellationRequested\(\);if\(!Current\(\)\)return;/);
+assert.match(p,/int AppId=753/);
+assert.match(b,/new\(id,staged\.ToArray\(\)\)/);
+assert.match(b,/LedgerFiles311\.Commit\(path,id,existing,merged/);
+assert.match(b,/staged\.Clear\(\);DrawStaged\(\);onCommit\(\)/);
+assert.match(read('SelfTests.cs'),/Check\("InventoryMonitor350.Tests",InventoryMonitor350.Tests\)/);
+console.log('PASS: 14 static integration guards, not C# runtime validation');

@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const source=read('HistoryImport401.cs'),script=source.match(/OpenMarketHistory="""\s*([\s\S]*?)\s*""";/)[1];
+let clicks=0;const tab={getClientRects:()=>[1],click:()=>clicks++};const run=(host,pathname,visible,tabs)=>vm.runInNewContext(script,{location:{protocol:'https:',host,pathname},document:{querySelector:()=>visible?{getClientRects:()=>[1]}:null,querySelectorAll:()=>tabs}});
+assert.equal(run('steamcommunity.com','/market/',false,[tab]),true);assert.equal(clicks,1);
+assert.equal(run('steamcommunity.com','/market/',true,[tab]),true);assert.equal(clicks,1);
+assert.equal(run('example.com','/market/',false,[tab]),false);assert.equal(run('steamcommunity.com','/market/listings',false,[tab]),false);
+assert.equal(run('steamcommunity.com','/market/',false,[tab,tab]),false);assert.equal(clicks,1);
+const sandbox=read('PluginSandbox401.cs'),extensions=read('Extensions121.cs'),account=read('AccountIsolation401.cs'),market=read('MarketImport401.cs');
+assert.match(sandbox,/Networking","Disable"/);assert.match(sandbox,/Map\(input,GuestInput,true\)/);assert.match(sandbox,/ClipboardRedirection","Disable"/);
+assert.match(extensions,/PluginSandbox401.StartScript/);assert.doesNotMatch(extensions,/Process.Start\(/);assert.match(extensions,/PluginSandbox401.Start\(/);
+assert.match(account,/Cross-account import allowed/);assert.match(account,/Profile traversal allowed/);assert.match(market,/plan.Similar>0/);assert.match(market,/if\(steamId!=id\)/);assert.match(market,/paid_fee/);assert.match(market,/received_currencyid/);
+console.log('PASS: 6 DOM scenarios and wiring checks; no live Steam, C# or Windows Sandbox executed');

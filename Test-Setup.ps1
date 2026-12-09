@@ -1,0 +1,32 @@
+# Destructive only to the newly installed candidate in a disposable GitHub-hosted runner.
+$ErrorActionPreference='Stop'
+if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Installer smoke test is restricted to GitHub-hosted CI.'}
+Set-Location $PSScriptRoot
+$release=[string]([xml](Get-Content .\SteamCardProfitScanner.csproj -Raw)).Project.PropertyGroup.InformationalVersion
+if($release -cnotmatch '^\d+\.\d+\.\d+(?:-RC[1-9]\d*)?$'){throw 'Invalid version.'}
+$root=Join-Path $env:LOCALAPPDATA 'Programs\SteamCardProfitScanner'
+$profile=Join-Path $env:LOCALAPPDATA 'SteamCardProfitScanner'
+$installed=Join-Path $root $release
+if((Test-Path -LiteralPath $root) -or (Test-Path -LiteralPath $profile)){throw 'Expected empty CI profile.'}
+$payload=Join-Path $PSScriptRoot "dist\SteamCardProfitScanner-v$release-win-x64"
+$setup=Join-Path $PSScriptRoot "dist\SteamCardProfitScanner-v$release-Setup-win-x64.exe"
+$p=Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -PassThru
+if(!$p.WaitForExit(120000)){ $p.Kill();throw 'Setup timeout' }
+if($p.ExitCode -ne 0){throw 'Setup failed.'}
+if(!(Test-Path -LiteralPath $installed)){throw 'Installation missing.'}
+# Verify every application file, not only the executable.
+$m=Get-Content -LiteralPath (Join-Path $payload 'release-manifest.json') -Raw | ConvertFrom-Json
+foreach($entry in $m.files){$f=Join-Path $installed $entry.path;if(!(Test-Path -LiteralPath $f) -or (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ine $entry.sha256){throw 'Installed application integrity mismatch.'}}
+if(Test-Path -LiteralPath $profile){throw 'Installer created account state unexpectedly.'}
+# A sentinel in the user-data directory must survive uninstall. Never use a real profile here.
+New-Item -ItemType Directory -Path $profile -ErrorAction Stop | Out-Null
+$sentinel=Join-Path $profile 'ci-sentinel.txt'; 'CI isolation fixture' | Set-Content -LiteralPath $sentinel
+$uninstall=@(Get-ChildItem -LiteralPath $installed -File -Filter 'unins*.exe')
+if($uninstall.Count -ne 1){throw 'Uninstaller missing.'}
+$u=Start-Process -FilePath $uninstall[0].FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru
+if(!$u.WaitForExit(120000)){ $u.Kill();throw 'Uninstall timeout' }
+if($u.ExitCode -ne 0){throw 'Uninstall failed.'}
+if((Test-Path -LiteralPath (Join-Path $installed 'SteamCardProfitScanner.exe')) -or !(Test-Path -LiteralPath $sentinel)){throw 'Removal or profile preservation failed.'}
+Remove-Item -LiteralPath $sentinel -Force
+Remove-Item -LiteralPath $profile
+Write-Host 'PASS: installed payload hashes, uninstall and preservation of synthetic local state.'

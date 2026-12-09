@@ -1,0 +1,7 @@
+# License and redistribution notice / Лицензия и распространение
+
+The source includes adaptations covered by GNU GPL v2 as described in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). A copy of the GPL v2 is in [LICENSES/IdleMaster-GPL-2.0.txt](LICENSES/IdleMaster-GPL-2.0.txt). SteamKit2 and other components retain their own terms. Valve redistributables may impose additional conditions.
+
+Before public distribution, the maintainer must confirm the license for the project-owned code, GPL compatibility of the combined work and all third-party redistribution requirements. Distribute the complete corresponding source and notices where required. This file does not grant rights the maintainer does not own and does not represent an approval of compatibility. Do not upload a public binary or a purported permissive top-level license until this is resolved.
+
+В исходниках есть адаптации под GNU GPL v2, перечисленные в THIRD_PARTY_NOTICES.md. Текст лицензии находится в LICENSES. SteamKit2 и остальные компоненты сохраняют свои условия; распространяемые компоненты Valve могут иметь дополнительные требования. Перед публичной публикацией владелец должен подтвердить лицензию собственного кода, совместимость объединённой работы и условия распространения зависимостей. Предоставляйте соответствующий исходный код и уведомления, когда это необходимо. Этот файл не предоставляет отсутствующие у автора права и не подтверждает совместимость лицензий.

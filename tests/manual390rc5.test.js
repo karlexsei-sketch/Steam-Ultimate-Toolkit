@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const read=n=>fs.readFileSync(require('node:path').join(__dirname,'..',n),'utf8');
+const m=read('MarketPlus280.cs'), b=read('Fixes152.cs').split('async Task<JsonDocument> ReadMarketBook395')[1].split('ComboBox GamePicker152')[0], backup=read('Backup240.cs');
+assert.match(m,/authenticatedRead:account==null/);assert.match(m,/b.Top.Currency!=currency/);assert.match(b,/Probe154/);assert.match(b,/ThrowIfBlocked/);assert.equal((b.match(/CookieIdentity154/g)||[]).length,2);assert.match(b,/source!=core.Source/);assert.match(b,/browser.Dispose/);assert.match(backup,/LocalState.Write\(PathKey\(\),source.Text\)/);assert.match(backup,/ValidSource395\(Root\(\),saved\)/);assert.match(backup,/AccountData110.FileFor\(id,"backup-path395-/);console.log('10 source checks passed; live execution not tested');

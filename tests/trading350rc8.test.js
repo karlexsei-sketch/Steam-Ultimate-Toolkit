@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const script=read('Trading350Rc8.cs').match(/internal const string Script="""\r?\n([\s\S]*?)\r?\n""";/)[1];
+const fields={'.market_listing_listed_date':['1 Dec'],'.market_listing_item_name':['Item'],'.market_listing_game_name':['CS2'],'.market_listing_price':['$1.00'],'.market_listing_gainorloss':['+']};
+const row=(f=fields,id='history_row_123_1',visible=true)=>({id,getClientRects:()=>visible?[{}]:[],querySelectorAll:s=>(f[s]||[]).map(innerText=>({innerText}))});
+const loc={protocol:'https:',host:'steamcommunity.com',pathname:'/market/'};
+function run(rows,location=loc,visible=true,exists=true){return JSON.parse(JSON.stringify(vm.runInNewContext(script,{location,document:{querySelector:s=>exists&&s==='#tabContentsMyMarketHistory'?{getClientRects:()=>visible?[{}]:[],querySelectorAll:s=>s==='.market_listing_row'?rows:[]}:null}})));}
+assert.deepEqual(run([row()]),{Rows:[{RowId:'history_row_123_1',Date:'1 Dec',Item:'Item',Game:'CS2',Price:'$1.00',Direction:'+'}],Truncated:false});
+assert.equal(run([row()],{...loc,host:'steamcommunity.com.evil.example'}),null);
+assert.equal(run([row()],{...loc,protocol:'http:'}),null);
+assert.equal(run([row()],{...loc,pathname:'/market/listings/730/test'}),null);
+assert.equal(run([row()],loc,false),null);assert.equal(run([row()],loc,true,false),null);
+assert.deepEqual(run([row(fields,'history_row_123_1',false)]),{Rows:[],Truncated:true});
+assert.deepEqual(run([row({...fields,'.market_listing_price':['1','2']})]),{Rows:[],Truncated:true});
+assert.deepEqual(run([row({...fields,'.market_listing_item_name':['x'.repeat(4001)]})]),{Rows:[],Truncated:true});
+assert.equal(run([row(fields,'unsafe')]).Rows[0].RowId,'');
+assert.equal(run(Array(1001).fill(row())).Rows.length,1000);assert.equal(run(Array(1001).fill(row())).Truncated,true);
+const browser=read('SteamBrowser.cs'),ui=read('Trading350Rc8Ui.cs');
+assert.match(browser,/SessionGuard155\.Verify\(c,browserProfile,timeout\.Token\);[\s\S]*?ExecuteScriptAsync\(Trading350Rc8\.Script\)[\s\S]*?SessionGuard155\.Verify\(c,browserProfile,timeout\.Token\);/);
+assert.match(ui,/LedgerFiles311\.Commit\(path,id,existing,merged/);assert.match(ui,/MessageBoxResult\.Yes\)return;/);
+assert.match(read('MarketHistoryUi170.cs'),/ReviewMarketHistory350\(id,w,Draw\)/);assert.match(read('SelfTests.cs'),/Check\("Trading350Rc8.Tests",Trading350Rc8.Tests\)/);
+console.log('PASS: market history synthetic DOM fixtures and integration checks');

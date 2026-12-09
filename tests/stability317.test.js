@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const tray=read('AuditTray307.cs'),health=read('SteamHealth122.cs'),audit=read('Audit-Windows.ps1'),store=read('Store316.cs'),compare=read('StoreCompare221.cs'),ledger=read('Ledger316.cs'),self=read('SelfTests.cs'),ui=read('MarketHistoryUi170.cs');
+const checks=[
+()=>assert.match(health,/cooldownPanel157==null\|\|!IsVisible/),
+()=>assert.match(health,/if\(healthDisposed122\|\|!IsLoaded\|\|!IsVisible\)\{cooldownTimer157.Stop\(\);return;\}/),
+()=>assert.match(health,/DrawCooldown157\(\);cooldownTimer157.Start\(\)/),
+()=>assert.match(health,/IsVisibleChanged\+=\(_,_\)=>SyncCooldownVisibility\(\)/),
+()=>assert.match(health,/healthTimer122.Start\(\);await RefreshHealth122\(\)/),
+()=>assert.match(tray,/DurationSeconds=120, IntervalSeconds=5, ExpectedSamples=DurationSeconds\/IntervalSeconds\+1/),
+()=>assert.match(tray,/first30Seconds=Summarize\(rows,0,6/),
+()=>assert.match(tray,/remaining90Seconds=Summarize\(rows,6,24/),
+()=>assert.match(tray,/cpu\/elapsed\/processors\*100/),
+()=>assert.match(tray,/logicalProcessors=Environment.ProcessorCount/),
+()=>assert.match(tray,/cpu.TotalSeconds\)\)/),
+()=>assert.match(tray,/cooldownTimer157\?\.IsEnabled==true/),
+()=>assert.match(tray,/cooldownTimer157\?\.IsEnabled!=true/),
+()=>assert.match(audit,/@\(\$m.samples\).Count -ne 25/),
+()=>assert.match(audit,/\$sampleLeft=120/),
+()=>assert.match(audit,/\$count\/25 samples/),
+()=>assert.match(audit,/\$null -eq \$m.remaining90Seconds/),
+()=>assert.match(store,/Автодоставка\|Мгновенная доставка/),
+()=>assert.match(store,/Купить сейчас Добавить в корзину/),
+()=>assert.match(compare,/SteamBuyCard\(html,expected,out detail\)/),
+()=>assert.match(store,/Не найдена граница раздела активации/),
+()=>assert.match(ledger,/!UniqueFields\(document.RootElement\)/),
+()=>assert.match(ledger,/value.EnumerateArray\(\).All\(UniqueFields\)/),
+()=>assert.match(ledger,/names.Add\(p.Name\)&&UniqueFields\(p.Value\)/),
+()=>assert.match(ui,/Format="PurchaseReview317"/),
+()=>assert.match(ui,/picker.FileNames.Any\(f=>string.Equals\(Path.GetFullPath\(f\),Path.GetFullPath\(save.FileName\),StringComparison.OrdinalIgnoreCase\)/),
+()=>assert.match(ui,/Export312\(save.FileName,JsonSerializer.SerializeToUtf8Bytes\(new\{Format="PurchaseReview317"/),
+()=>assert.match(self,/Check\("AuditTray317.Tests",AuditTray307.Tests\)/),
+()=>assert.match(self,/Check\("Safety317.Tests",Safety317.Tests\)/)
+];for(const check of checks)check();console.log(`PASS: ${checks.length}/${checks.length} stability wiring assertions (static; Windows runtime not executed)`);

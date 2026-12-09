@@ -1,0 +1,424 @@
+Сканировать Steam	Scan Steam	Steam scannen
+Стоп	Stop	Stopp
+Войти через Steam	Sign in with Steam	Bei Steam anmelden
+Выйти	Sign out	Abmelden
+Обновить библиотеку	Refresh library	Bibliothek aktualisieren
+Импорт из Steam	Import from Steam	Aus Steam importieren
+Скрывать игры из моей библиотеки	Hide owned games	Eigene Spiele ausblenden
+Только скидки	Discounts only	Nur Rabatte
+Только прибыльные	Profitable only	Nur profitable
+Повторять каждые 60 минут	Repeat every 60 minutes	Alle 60 Minuten wiederholen
+ПРОВЕРЕНО	CHECKED	GEPRÜFT
+ПРИБЫЛЬНЫХ	PROFITABLE	RENTABEL
+ИЗ БИБЛИОТЕКИ	OWNED	IN BIBLIOTHEK
+HTTP-ЗАПРОСОВ	HTTP REQUESTS	HTTP-ANFRAGEN
+АККАУНТ STEAM	STEAM ACCOUNT	STEAM-KONTO
+ПАРАМЕТРЫ СКАНИРОВАНИЯ	SCAN SETTINGS	SCAN-EINSTELLUNGEN
+ИНСТРУМЕНТЫ	TOOLS	WERKZEUGE
+Оформление	Appearance	Darstellung
+Диагностика	Diagnostics	Diagnose
+Открыть папку диагностики	Open diagnostics folder	Diagnoseordner öffnen
+Записать снимок памяти	Record memory snapshot	Speichermessung speichern
+Страна (ISO)	Country (ISO)	Land (ISO)
+Лимит (0 = все)	Limit (0 = all)	Limit (0 = alle)
+Мин. комиссия (×0,01)	Min. fee (×0.01)	Mind. Gebühr (×0,01)
+Поиск игры	Search game	Spiel suchen
+Игра +	Game +	Spiel +
+Регион	Region	Region
+Валюта	Currency	Währung
+Цена игры	Game price	Spielpreis
+Выпадет ≈	Drops ≈	Karten ≈
+Доход ≈	Revenue ≈	Erlös ≈
+Прибыль ≈ ↗	Profit ≈ ↗	Gewinn ≈ ↗
+Мин. сценарий*	Min. scenario*	Min. Szenario*
+Мин. лотов	Min. listings	Min. Angebote
+Статус	Status	Status
+Добавить	Add	Hinzufügen
+Удалить	Remove	Entfernen
+Сохранить	Save	Speichern
+Закрыть	Close	Schließen
+Отмена	Cancel	Abbrechen
+Обновить	Refresh	Aktualisieren
+Открыть	Open	Öffnen
+Назад	Back	Zurück
+Продолжить	Continue	Fortfahren
+Остановить	Stop	Stoppen
+Запустить	Start	Starten
+Рассчитать	Calculate	Berechnen
+Сбросить	Reset	Zurücksetzen
+Поиск	Search	Suche
+Тип	Type	Typ
+Функция	Feature	Funktion
+Задача	Task	Aufgabe
+Операция	Operation	Vorgang
+Аккаунт	Account	Konto
+Аккаунты Steam	Steam accounts	Steam-Konten
+Библиотека	Library	Bibliothek
+Баланс	Balance	Guthaben
+Бюджет	Budget	Budget
+Бюджет до	Maximum budget	Max. Budget
+Резерв	Reserve	Reserve
+Сумма	Amount	Betrag
+Количество	Quantity	Menge
+Заметка	Note	Notiz
+Игра	Game	Spiel
+AppID игры	Game AppID	Spiel-AppID
+Игра из библиотеки	Game from library	Spiel aus Bibliothek
+Карточки	Cards	Karten
+Стоимость карточек	Card value	Kartenwert
+Валюта бюджета	Budget currency	Budgetwährung
+Валюта (если не выбрана — из Steam)	Currency (Steam if unset)	Währung (sonst Steam)
+Прибыль от	Minimum profit	Mindestgewinn
+Прибыль от (в валюте сканирования)	Minimum profit (scan currency)	Mindestgewinn (Scan-Währung)
+ROI % от	Minimum ROI %	Mindest-ROI %
+Лотов от	Minimum listings	Mindestangebote
+В трей	Minimize to tray	In Infobereich
+История	History	Verlauf
+Журнал	Log	Protokoll
+История цен	Price history	Preisverlauf
+История покупок	Purchase history	Kaufverlauf
+История рынка	Market history	Marktverlauf
+История торгов Steam	Steam market history	Steam-Marktverlauf
+История выбранной игры	Selected game history	Verlauf des gewählten Spiels
+История покупок и продаж	Purchase and sales history	Kauf- und Verkaufsverlauf
+Экспорт CSV	Export CSV	CSV exportieren
+Сравнение регионов	Compare regions	Regionen vergleichen
+Цены по регионам	Regional prices	Regionale Preise
+Регионы	Regions	Regionen
+Получить цены	Get prices	Preise abrufen
+Сравнить	Compare	Vergleichen
+Монитор скидок	Discount monitor	Rabattüberwachung
+Календарь скидок	Discount calendar	Rabattkalender
+Ликвидность и риск	Liquidity and risk	Liquidität und Risiko
+Проверить стакан	Check order book	Orderbuch prüfen
+Проверить лоты	Check listings	Angebote prüfen
+Лоты и заявки покупателей	Listings and buy orders	Angebote und Kaufaufträge
+Мои лоты, заявки и история	My listings, orders and history	Meine Angebote, Aufträge und Verlauf
+Торговая площадка	Community Market	Communitymarkt
+Магазин	Store	Shop
+Открыть магазин	Open store	Shop öffnen
+Открыть магазин выбранной игры	Open selected game store	Shop des gewählten Spiels öffnen
+Открыть лоты карточки	Open card listings	Kartenangebote öffnen
+Открыть карточки игры	Open game cards	Spielkarten öffnen
+Карточки этой игры в Steam	Cards for this game on Steam	Karten dieses Spiels auf Steam
+Инвентарь Steam	Steam inventory	Steam-Inventar
+Инвентарь 753	Inventory 753	Inventar 753
+Инвентарь Steam (753)	Steam inventory (753)	Steam-Inventar (753)
+Предметы Steam (753)	Steam items (753)	Steam-Gegenstände (753)
+Открыть инвентарь Steam	Open Steam inventory	Steam-Inventar öffnen
+Оценка инвентаря	Inventory valuation	Inventarbewertung
+Оценка инвентаря Steam	Steam inventory valuation	Steam-Inventarbewertung
+Снимок инвентаря	Inventory snapshot	Inventar-Momentaufnahme
+Последний снимок	Latest snapshot	Letzte Momentaufnahme
+Сохранить JSON инвентаря	Save inventory JSON	Inventar-JSON speichern
+Следующая страница JSON	Next JSON page	Nächste JSON-Seite
+Импорт страниц JSON	Import JSON pages	JSON-Seiten importieren
+Импорт подготовленного JSON	Import prepared JSON	Vorbereitetes JSON importieren
+Импорт JSON	Import JSON	JSON importieren
+Импорт HTML	Import HTML	HTML importieren
+Импорт HTML значков	Import badge HTML	Abzeichen-HTML importieren
+Значки Steam	Steam badges	Steam-Abzeichen
+Все значки Steam	All Steam badges	Alle Steam-Abzeichen
+Открыть значки Steam	Open Steam badges	Steam-Abzeichen öffnen
+Открыть мои значки	Open my badges	Meine Abzeichen öffnen
+Страница значка	Badge page	Abzeichenseite
+Остаток карточек	Remaining card drops	Verbleibende Kartendrops
+Оставшиеся карточки	Remaining cards	Verbleibende Karten
+Калькулятор значка	Badge calculator	Abzeichenrechner
+Калькулятор значка — выбор игры	Badge calculator — select game	Abzeichenrechner – Spiel wählen
+Калькулятор уровня	Level calculator	Levelrechner
+Калькулятор XP	XP calculator	XP-Rechner
+Текущий XP (из профиля)	Current XP (from profile)	Aktuelle XP (aus Profil)
+Целевой уровень	Target level	Ziellevel
+Цена набора / 100 XP	Set price / 100 XP	Setpreis / 100 XP
+AppID для цены набора	AppID for set price	AppID für Setpreis
+Получить цену набора	Get set price	Setpreis abrufen
+Загрузить уровень и XP	Load level and XP	Level und XP laden
+Обновить коллекции	Refresh collections	Sammlungen aktualisieren
+Игр (0 = все)	Games (0 = all)	Spiele (0 = alle)
+Оценить типов (0 = все)	Value types (0 = all)	Typen bewerten (0 = alle)
+Типов на аккаунт (0 = все)	Types per account (0 = all)	Typen pro Konto (0 = alle)
+Порог	Threshold	Schwellenwert
+Вкл / выкл	Enable / disable	Aktivieren / deaktivieren
+Обновить таблицу	Refresh table	Tabelle aktualisieren
+Получить стакан и объём	Get order book and volume	Orderbuch und Volumen abrufen
+Глубина и график Steam	Steam depth and chart	Steam-Markttiefe und Diagramm
+Предложений впереди	Listings ahead	Angebote davor
+Продаж/сутки	Sales/day	Verkäufe/Tag
+Прогноз продажи	Sale forecast	Verkaufsprognose
+Умное ценообразование и продажа	Pricing and selling	Preisgestaltung und Verkauf
+Цена и продажа	Price and sale	Preis und Verkauf
+Цена предмета (покупатель)	Item price (buyer)	Gegenstandspreis (Käufer)
+Перейти в мой инвентарь для продажи	Open my inventory to sell	Mein Inventar zum Verkauf öffnen
+Корзина Steam	Steam cart	Steam-Warenkorb
+Корзина Steam / оформить	Steam cart / checkout	Steam-Warenkorb / Kasse
+Корзина Steam / оформить покупку	Steam cart / checkout	Steam-Warenkorb / Kasse
+Корзина игр	Game basket	Spielekorb
+Рассчитать корзину	Calculate basket	Warenkorb berechnen
+Добавить весь подбор	Add all selected games	Alle ausgewählten Spiele hinzufügen
+Добавить выбранную игру	Add selected game	Gewähltes Spiel hinzufügen
+Открыть выбранную игру	Open selected game	Gewähltes Spiel öffnen
+Вернуть выбранную игру	Restore selected game	Gewähltes Spiel wiederherstellen
+Удалить выбранную	Remove selected	Auswahl entfernen
+Удалить выбранную запись	Remove selected entry	Gewählten Eintrag entfernen
+Удалить из списка	Remove from list	Aus Liste entfernen
+Удалить из избранного	Remove from favorites	Aus Favoriten entfernen
+Обновить цены избранного	Refresh favorite prices	Favoritenpreise aktualisieren
+Чёрный список	Blacklist	Sperrliste
+Избранное	Favorites	Favoriten
+Исключить AppID	Exclude AppID	AppID ausschließen
+Анализ Booster Packs	Booster pack analysis	Boosterpack-Analyse
+Цена Booster Pack	Booster pack price	Boosterpack-Preis
+Создание наборов Steam	Steam booster crafting	Steam-Booster erstellen
+Калькулятор самоцветов	Gem calculator	Edelsteinrechner
+Получится самоцветов	Gems received	Erhaltene Edelsteine
+Самоцветов для крафта	Gems for crafting	Edelsteine zum Herstellen
+Цена 1000 самоцветов	Price of 1,000 gems	Preis für 1.000 Edelsteine
+Цена мешка 1000	Price of 1,000-gem sack	Preis eines 1.000er-Sacks
+Мешок самоцветов на Steam	Sack of gems on Steam	Edelsteinsack auf Steam
+Бюджет кошелька	Wallet budget	Guthabenbudget
+Уведомления	Notifications	Benachrichtigungen
+Центр уведомлений	Notification center	Benachrichtigungszentrale
+Записать фактическую операцию	Record actual transaction	Tatsächliche Transaktion erfassen
+Ручной журнал	Manual ledger	Manuelles Journal
+Накопленный баланс по операциям	Cumulative transaction balance	Kumulierter Transaktionssaldo
+Отчёты по периодам	Periodic reports	Zeitraumberichte
+Импорт операций Steam	Import Steam transactions	Steam-Transaktionen importieren
+Резервное копирование	Backup	Datensicherung
+Создать резервную копию	Create backup	Datensicherung erstellen
+Подготовить восстановление	Prepare restore	Wiederherstellung vorbereiten
+Локальное обновление	Local update	Lokales Update
+Выбрать ZIP и установить в новую папку	Select ZIP and install to new folder	ZIP wählen und in neuen Ordner installieren
+Менеджер аккаунтов	Account manager	Kontoverwaltung
+Менеджер аккаунтов и статистика	Account manager and statistics	Kontoverwaltung und Statistik
+Сессии Steam	Steam sessions	Steam-Sitzungen
+Статус Steam	Steam status	Steam-Status
+Профиль Steam	Steam profile	Steam-Profil
+Профили Steam	Steam profiles	Steam-Profile
+Статистика аккаунтов	Account statistics	Kontostatistik
+Проверить баланс Steam	Check Steam balance	Steam-Guthaben prüfen
+Проверить веб-сессию / баланс	Check web session / balance	Websitzung / Guthaben prüfen
+Проверить вход / обновить баланс	Check sign-in / refresh balance	Anmeldung / Guthaben prüfen
+Обновить профиль	Refresh profile	Profil aktualisieren
+Обновить аккаунты	Refresh accounts	Konten aktualisieren
+Войти во встроенный Steam	Sign in to embedded Steam	Bei integriertem Steam anmelden
+Войти в другой аккаунт	Sign in to another account	Bei anderem Konto anmelden
+Добавить / войти	Add / sign in	Hinzufügen / anmelden
+Переключить через OpenID	Switch via OpenID	Über OpenID wechseln
+Выход из Steam (вручную)	Sign out of Steam (manual)	Steam abmelden (manuell)
+Открыть Steam Chat	Open Steam Chat	Steam-Chat öffnen
+CD-ключи	CD keys	CD-Schlüssel
+Лицензии Steam (проверка)	Steam licenses (verify)	Steam-Lizenzen (prüfen)
+Соглашение Steam	Steam agreement	Steam-Vereinbarung
+Подтвердить проверку неизвестного результата	Confirm unknown result was checked	Prüfung des unbekannten Ergebnisses bestätigen
+Игровые сессии	Game sessions	Spielsitzungen
+Менеджер игровых сессий	Game session manager	Spielsitzungsverwaltung
+Остановить игровые сеансы	Stop game sessions	Spielsitzungen stoppen
+Очередь запуска игр	Game launch queue	Spielstart-Warteschlange
+Запустить выбранную или следующую	Start selected or next	Ausgewähltes oder nächstes starten
+Запустить очередь	Start queue	Warteschlange starten
+Убрать завершённую из очереди	Remove completed from queue	Abgeschlossene aus Warteschlange entfernen
+Минуты	Minutes	Minuten
+Время (мин.)	Time (min)	Zeit (Min.)
+Каждые (мин.)	Every (min)	Alle (Min.)
+Обновить игры	Refresh games	Spiele aktualisieren
+Обновить список игр	Refresh game list	Spieleliste aktualisieren
+Загрузить библиотеку Steam	Load Steam library	Steam-Bibliothek laden
+Загрузить всю библиотеку	Load entire library	Gesamte Bibliothek laden
+Загрузить из Steam	Load from Steam	Aus Steam laden
+Загрузить названия	Load names	Namen laden
+Остановить загрузку	Stop loading	Laden stoppen
+Аналитика всей библиотеки	Full library analytics	Gesamte Bibliotheksanalyse
+Продолжить оценку всех цен	Continue valuation of all prices	Bewertung aller Preise fortsetzen
+Сбросить оценку цен	Reset price valuation	Preisbewertung zurücksetzen
+Обновить цен (0 = все)	Refresh prices (0 = all)	Preise aktualisieren (0 = alle)
+Очистить выбранный регион / валюту	Clear selected region / currency	Gewählte Region / Währung löschen
+Из выбранной игры	From selected game	Aus gewähltem Spiel
+Открыть достижения	Open achievements	Errungenschaften öffnen
+Фарм карточек	Card farming	Kartenfarmen
+Панель фарма / очередь	Farming panel / queue	Farm-Panel / Warteschlange
+Остановить фарм	Stop farming	Farmen stoppen
+Пауза / возобновить	Pause / resume	Pausieren / fortsetzen
+Текст статуса	Status text	Statustext
+Своё название игры	Custom game name	Eigener Spielname
+Свой заголовок в Steam — инструкция	Custom Steam title — guide	Eigener Steam-Titel – Anleitung
+Резервный способ: ярлык Steam	Fallback: Steam shortcut	Alternative: Steam-Verknüpfung
+Rich Presence (необязательно)	Rich Presence (optional)	Rich Presence (optional)
+Копировать параметр статуса	Copy status parameter	Statusparameter kopieren
+Копировать путь EXE	Copy EXE path	EXE-Pfad kopieren
+Планировщик	Scheduler	Zeitplaner
+Планировщик задач	Task scheduler	Aufgabenplanung
+Запланировать сейчас	Schedule now	Jetzt planen
+Журнал событий	Event log	Ereignisprotokoll
+Журнал событий v1.1	Event log v1.1	Ereignisprotokoll v1.1
+Старый журнал	Legacy log	Altes Protokoll
+Тема	Theme	Design
+Акцент	Accent	Akzent
+Оформление — персонализация	Appearance — personalization	Darstellung – Personalisierung
+Плагины	Plugins	Plugins
+DLL и скрипты	DLLs and scripts	DLLs und Skripte
+Расширения DLL / скрипты	DLL / script extensions	DLL-/Skript-Erweiterungen
+Подключить файл	Add file	Datei hinzufügen
+Остановить расширение	Stop extension	Erweiterung stoppen
+Показать / скрыть	Show / hide	Anzeigen / ausblenden
+Сохранить и рассчитать	Save and calculate	Speichern und berechnen
+Повысить уровень • Партнёр	Level up • Affiliate	Level erhöhen • Partnerlink
+Магазин наборов	Card set shop	Kartenset-Shop
+ПОВЫШЕНИЕ УРОВНЯ STEAM	STEAM LEVEL UP	STEAM-LEVEL ERHÖHEN
+УПРАВЛЕНИЕ АККАУНТАМИ / v1.1	ACCOUNT MANAGEMENT / v1.1	KONTOVERWALTUNG / v1.1
+Achievements	Achievements	Errungenschaften
+Collections	Collections	Sammlungen
+Library analytics	Library analytics	Bibliotheksanalyse
+Market analysis	Market analysis	Marktanalyse
+Notifications	Notifications	Benachrichtigungen
+Portfolio	Portfolio	Portfolio
+Price Watch	Price Watch	Preisüberwachung
+Trade comparison	Trade comparison	Tauschvergleich
+XP calculator	XP calculator	XP-Rechner
+Layout / Language	Layout / Language	Layout / Sprache
+Layout / Язык / Sprache	Layout / Language	Layout / Sprache
+Refresh / Обновить	Refresh	Aktualisieren
+Reset	Reset	Zurücksetzen
+Plugins	Plugins	Plugins
+Аналитическая панель — 	Analytics dashboard — 	Analyseübersicht – 
+Избранное — 	Favorites — 	Favoriten – 
+Корзина игр — 	Game basket — 	Spielekorb – 
+Учёт покупок и продаж — 	Purchases and sales — 	Käufe und Verkäufe – 
+Чёрный список — 	Blacklist — 	Sperrliste – 
+Сканер	Scanner	Scanner
+Инструменты	Tools	Werkzeuge
+Накрутка часов / статус	Playtime / status	Spielzeit / Status
+Аккаунты	Accounts	Konten
+Аналитика и коллекции	Analytics & collections	Analysen & Sammlungen
+Повышение уровня Steam	Steam level up	Steam-Level erhöhen
+Рабочее пространство	Workspace	Arbeitsbereich
+Настроить рабочее пространство	Configure workspace	Arbeitsbereich konfigurieren
+Торговый терминал	Market terminal	Marktterminal
+Торговый терминал Steam	Steam market terminal	Steam-Marktterminal
+Мини-панель Steam	Steam mini panel	Steam-Minifenster
+Название игры	Game title	Spieltitel
+Дубликаты карточек	Card duplicates	Kartenduplikate
+Оптимизатор уровня	Level optimizer	Leveloptimierer
+Аналитика достижений	Achievement analytics	Erfolgsanalyse
+Бесплатные раздачи	Free giveaways	Gratisaktionen
+Аномальные скидки	Unusual discounts	Ungewöhnliche Rabatte
+Редкость инвентаря	Inventory rarity	Inventarseltenheit
+Центр безопасности	Security center	Sicherheitscenter
+Конструктор профиля	Profile designer	Profildesigner
+Плагины PRO	Plugins PRO	Plugins PRO
+Самодиагностика	Diagnostics	Diagnose
+Сверка операций	Reconciliation	Abgleich
+Площадка и операции	Market & transactions	Markt und Transaktionen
+Котировки	Quotes	Kurse
+Загрузить компоновку	Load workspace	Arbeitsbereich laden
+Обновить локальные котировки	Refresh local quotes	Lokale Kurse aktualisieren
+Анализ цен и стакана	Price and order book analysis	Preis- und Orderbuchanalyse
+Карточки на рынке	Cards on market	Karten auf dem Markt
+Открыть главное окно	Open main window	Hauptfenster öffnen
+Загрузить мой прогресс	Load my progress	Meinen Fortschritt laden
+Глобальная статистика	Global statistics	Globale Statistik
+Прогресс	Progress	Fortschritt
+Мои достижения	My achievements	Meine Errungenschaften
+Загрузить кандидатов	Load candidates	Kandidaten laden
+Рассчитать план	Calculate plan	Plan berechnen
+Включить мониторинг региона	Enable regional monitoring	Regionale Überwachung aktivieren
+Отключить мониторинг	Disable monitoring	Überwachung deaktivieren
+Обновить доступные инвентари	Refresh accessible inventories	Verfügbare Inventare aktualisieren
+Проверить изменения профилей	Check profile changes	Profiländerungen prüfen
+Устройства и Steam Guard	Devices and Steam Guard	Geräte und Steam Guard
+Включить / отключить	Enable / disable	Aktivieren / deaktivieren
+Подключить / удалить / запустить	Add / remove / run	Hinzufügen / entfernen / starten
+Проверить компоненты	Check components	Komponenten prüfen
+Проверить сеть	Check network	Netzwerk prüfen
+Память и отчёты	Memory and reports	Speicher und Berichte
+Сохранить базовый снимок	Save baseline snapshot	Ausgangsaufnahme speichern
+Сверить	Reconcile	Abgleichen
+Накрутка часов	Playtime	Spielzeit
+Аналитика	Analytics	Analysen
+Повышение уровня	Level up	Level erhöhen
+Рабочая область	Workspace	Arbeitsbereich
+Настроить	Configure	Konfigurieren
+Дубликаты	Duplicates	Duplikate
+Оптимизатор XP	XP optimizer	XP-Optimierer
+Достижения	Achievements	Erfolge
+Бесплатные игры	Free games	Gratis-Spiele
+Редкость	Rarity	Seltenheit
+Безопасность	Security	Sicherheit
+Перетащите карточку, чтобы изменить порядок.	Drag a card to change its order.	Karte ziehen, um die Reihenfolge zu ändern.
+Текст при старте / Rich Presence	Startup text / Rich Presence	Starttext / Rich Presence
+Белый список игр	Game whitelist	Spiele-Positivliste
+Менеджер подарков Steam	Steam Gift Manager	Steam-Geschenke
+Облачные сохранения Steam	Steam Cloud saves	Steam-Cloud-Spielstände
+Проверить обе сессии	Verify both sessions	Beide Sitzungen prüfen
+Подготовить продажу	Prepare sale	Verkauf vorbereiten
+Создать шаблон DLL	Create DLL template	DLL-Vorlage erstellen
+Обновить рейтинг	Refresh rating	Bewertung aktualisieren
+Начать мониторинг	Start monitoring	Überwachung starten
+Выбрать звук	Select sound	Ton auswählen
+Сохранить резерв	Save reserve	Reserve speichern
+Получить котировку	Get quote	Kurs abrufen
+Показать изображение	Show image	Bild anzeigen
+Жанры, категории и DLC	Genres, categories and DLC	Genres, Kategorien und DLC
+Главная	Home	Startseite
+Инвентарь PRO	Inventory PRO	Inventar PRO
+Библиотека PRO	Library PRO	Bibliothek PRO
+Steam Cloud	Steam Cloud	Steam Cloud
+Steam Workshop	Steam Workshop	Steam Workshop
+Steam Server	Steam Server	Steam-Server
+Финансы	Finances	Finanzen
+Настройки	Settings	Einstellungen
+Виджеты аналитики	Analytics widgets	Analyse-Widgets
+Цены и обмены	Pricing and trades	Preise und Handel
+Каталог игр	Game catalog	Spielekatalog
+Отзывы Steam	Steam reviews	Steam-Rezensionen
+Уведомления о достижениях	Achievement notifications	Erfolgsbenachrichtigungen
+Проверка сессий Steam	Check Steam sessions	Steam-Sitzungen prüfen
+Друзья и профили	Friends and profiles	Freunde und Profile
+Подписки и коллекции	Subscriptions and collections	Abonnements und Sammlungen
+SteamCMD и серверы	SteamCMD and servers	SteamCMD und Server
+SDK и шаблоны DLL	SDK and DLL templates	SDK und DLL-Vorlagen
+JSON-плагины	JSON plugins	JSON-Plugins
+Оповещения о прибыли	Profit alerts	Gewinnmeldungen
+Язык и виджеты	Language and widgets	Sprache und Widgets
+Диагностика процесса	Process diagnostics	Prozessdiagnose
+Дождитесь завершения текущей операции.	Wait for the current operation to finish.	Warten Sie, bis der aktuelle Vorgang abgeschlossen ist.
+Аватар	Avatar	Avatar
+Фон профиля	Profile background	Profilhintergrund
+Мини-профиль	Mini profile	Miniprofil
+Витрины	Showcases	Schaukästen
+Основная информация	Profile information	Profilinformationen
+Найти текущие скидки	Find current discounts	Aktuelle Rabatte finden
+История цен / медиана	Price history / median	Preisverlauf / Median
+Исторические аномальные скидки	Historical unusual discounts	Historische ungewöhnliche Rabatte
+Скидка от %	Minimum discount %	Mindestrabatt %
+Анализ рынка предметов	Item market analytics	Gegenstandsmarktanalyse
+Разблокировка достижений Steam	Unlock Steam achievements	Steam-Erfolge freischalten
+Друзья Steam PRO	Steam Friends PRO	Steam-Freunde PRO
+История и события достижений	Achievement history and events	Erfolgsverlauf und Ereignisse
+История и уведомления достижений	Achievement history and notifications	Erfolgsverlauf und Benachrichtigungen
+Имена и статусы	Names and statuses	Namen und Status
+Мониторинг 10 мин	Monitor every 10 min	Alle 10 Min. überwachen
+Список друзей Steam	Steam friends list	Steam-Freundesliste
+Приглашения Steam	Steam invitations	Steam-Einladungen
+Показ уведомлений	Show notifications	Benachrichtigungen anzeigen
+Друг (из снимка)	Friend (from snapshot)	Freund (aus Snapshot)
+Сравнить прогресс	Compare progress	Fortschritt vergleichen
+Наблюдавшиеся разблокировки	Observed unlocks	Beobachtete Freischaltungen
+Обновить котировки	Refresh quotes	Kurse aktualisieren
+Валюта и баланс кошелька	Wallet currency and balance	Guthaben und Währung
+Синхронизация истории рынка	Sync market history	Marktverlauf synchronisieren
+Структурированная история рынка	Structured market history	Strukturierter Marktverlauf
+Обновить всю библиотеку	Refresh entire library	Gesamte Bibliothek aktualisieren
+Обновить метаданные	Refresh metadata	Metadaten aktualisieren
+Локальная библиотека Steam PRO	Local Steam library PRO	Lokale Steam-Bibliothek PRO
+Менеджер инвентаря PRO	Inventory manager PRO	Inventarverwaltung PRO
+Экспорт Excel / JSON	Export Excel / JSON	Excel / JSON exportieren
+Торговое название	Market name	Marktname
+Можно продать	Marketable	Verkäuflich
+Можно обменять	Tradable	Handelbar
+Дата и время	Date and time	Datum und Uhrzeit
+Проверка резервных копий	Verify backups	Sicherungen prüfen
+Предпросмотр уведомления	Preview notification	Benachrichtigungsvorschau
+Без звука	Mute	Stumm
+Визуальные уведомления	Visual notifications	Visuelle Benachrichtigungen
+Снимок (местное время)	Snapshot (local time)	Aufnahme (Ortszeit)
