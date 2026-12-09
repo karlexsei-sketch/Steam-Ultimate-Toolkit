@@ -29,6 +29,22 @@ def inventory(assets_path, output):
                 selected.setdefault(key, set()).update(
                     kind for kind in ("runtime", "native", "runtimeTargets", "resource", "compile")
                     if entry.get(kind))
+    # Self-contained framework packs can live in downloadDependencies rather than targets.
+    runtime_paths = {}
+    runtime_re = re.compile(r"Microsoft\.(?:NETCore|WindowsDesktop)\.App\.(?:Runtime|Host)\.win-x64", re.I)
+    for framework in assets.get("project", {}).get("frameworks", {}).values():
+        for dep in framework.get("downloadDependencies", []):
+            name = dep.get("name", "")
+            if not runtime_re.fullmatch(name):
+                continue
+            match = re.fullmatch(r"\[([^,\]\s]+)(?:,\s*\1)?\]", dep.get("version", ""))
+            if not match:
+                raise ValueError("Non-exact runtime pack version")
+            version = match[1]
+            key = name + "/" + version
+            existing = next((k for k in selected if k.casefold() == key.casefold()), key)
+            selected.setdefault(existing, set()).add("self-contained-runtime-pack")
+            runtime_paths[existing] = name.lower() + "/" + version.lower()
     if not selected:
         raise ValueError("No packages in restore graph")
     folders = [Path(p).resolve() for p in assets["packageFolders"]]
@@ -38,7 +54,8 @@ def inventory(assets_path, output):
         package, version = key.split("/", 1)
         if not IDENTITY.fullmatch(package) or not VERSION.fullmatch(version):
             raise ValueError("Unexpected package identity")
-        relative = PurePosixPath(assets["libraries"][key]["path"])
+        library = assets["libraries"].get(key, {})
+        relative = PurePosixPath(library.get("path") or runtime_paths[key])
         if relative.is_absolute() or ".." in relative.parts or len(relative.parts) != 2:
             raise ValueError("Unexpected restore path")
         candidates = [p.joinpath(*relative.parts) for p in folders]
@@ -82,7 +99,7 @@ def inventory(assets_path, output):
                      "license": declaration, "licenseUrl": metadata_text(metadata, "licenseUrl"),
                      "copyright": metadata_text(metadata, "copyright"),
                      "noticeFiles": files, "status": "REVIEW_REQUIRED"})
-    report = {"schema": 1, "scope": "win-x64 restored package graph; not proof of actual shipped files or compatibility",
+    report = {"schema": 1, "scope": "win-x64 restored package graph and exact self-contained runtime download dependencies; not proof of actual shipped files or compatibility",
               "status": "REVIEW_REQUIRED", "packages": rows}
     (output / "dependency-licenses.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Inventory: {len(rows)} packages; legal review required.")

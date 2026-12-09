@@ -1,7 +1,7 @@
 # Copy only reviewed, exact package notice bytes. The application's payload is unchanged.
 function Get-VerifiedNoticePins {
     $data = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VerifiedLicenseNoticePins.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($data.schema -ne 1 -or @($data.files).Count -ne 4) { throw 'Invalid legal notice pin list.' }
+    if ($data.schema -ne 1 -or @($data.files).Count -ne 5) { throw 'Invalid legal notice pin list.' }
     $names=@{}
     foreach ($pin in $data.files) {
         if ($pin.package -cnotmatch '^[A-Za-z0-9][A-Za-z0-9_.-]+$' -or
@@ -57,5 +57,5 @@ function Copy-VerifiedLicenseNotices([string]$Assets,[string]$Directory) {
         Copy-Item -LiteralPath $source -Destination $destination -ErrorAction Stop
     }
     Assert-VerifiedLicenseNotices $Directory
-    Write-Host 'PASS: four exact upstream copyright/license/notice files included.'
+    Write-Host 'PASS: five exact upstream copyright/license/notice files included.'
 }

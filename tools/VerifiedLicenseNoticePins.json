@@ -28,6 +28,13 @@
       "source": "license.txt",
       "destination": "SteamKit2-3.5.0-COPYRIGHT.txt",
       "sha256": "d0c87e66d00e92e13cfa07158bf07e9be65e18aa5220d06af8532092521e78fa"
+    },
+    {
+      "package": "System.IO.Hashing",
+      "version": "10.0.12",
+      "source": "THIRD-PARTY-NOTICES.TXT",
+      "destination": "System.IO.Hashing-10.0.12-THIRD-PARTY-NOTICES.txt",
+      "sha256": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
     }
   ]
 }
