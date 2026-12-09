@@ -35,10 +35,11 @@ function publicReasons(r) {
     for(const hit of detail.matchAll(/\bHTTP\s+(400|401|403|404|408|410|429|500|502|503|504)\b/g))reasons.add('HTTP_'+hit[1]);
     if(/timeout|timed out|time limit|время ожидания|тайм-аут/i.test(detail))reasons.add('TIMEOUT');
     if(/HttpRequestException|SocketException|Connection refused|connection reset|DNS/i.test(detail))reasons.add('TRANSPORT');
-    if(/JsonException|формат каталога|InvalidDataException/i.test(detail))reasons.add('RESPONSE_FORMAT');
+    if(/JsonException|формат каталога|InvalidDataException|слишком (?:большая|сложная) страница товара/i.test(detail))reasons.add('RESPONSE_FORMAT');
     if(/прямая страница|direct.link|сохранённая ссылка|каталог не проверялся/i.test(detail))reasons.add('DIRECT_LINK_OR_FALLBACK');
-    if(/нет новой однозначной ссылки|совпадение не найдено|автопоиск не подтверждён/i.test(detail))reasons.add('DISCOVERY_UNCONFIRMED');
-    if(/однозначная цена|точное название товара|конфликт цены|неоднозначные поля/i.test(detail))reasons.add('OFFER_UNCONFIRMED');
+    if(/нет новой однозначной ссылки|совпадение не найдено|автопоиск не подтверждён|нет подтверждённого API автопоиска/i.test(detail))reasons.add('DISCOVERY_UNCONFIRMED');
+    if(/однозначная цена|точное название(?: товара| ключа Steam)|неподтверждённый путь товара|заголовок игры не подтверждён|steam appid не подтверждён|конфликт цены|неоднозначные поля/i.test(detail))reasons.add('OFFER_UNCONFIRMED');
+    if(/товар недоступен|товар закончился|нет в наличии/i.test(detail))reasons.add('OFFER_UNAVAILABLE');
     if(/challenge|captcha|сайт отклонил запрос/i.test(detail))reasons.add('ACCESS_RESTRICTED');
     if(r.State!=='PASS'&&reasons.size===0)reasons.add('UNCLASSIFIED');
     return [...reasons].sort();

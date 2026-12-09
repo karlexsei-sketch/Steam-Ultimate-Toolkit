@@ -5,6 +5,8 @@ on:
       - '.github/workflows/public-stability.yml'
       - 'SafeReport400.js'
       - 'tests/safereport400.test.js'
+      - 'Audit-Windows.ps1'
+      - 'StoreLive222.cs'
   workflow_dispatch:
 permissions:
   contents: read
