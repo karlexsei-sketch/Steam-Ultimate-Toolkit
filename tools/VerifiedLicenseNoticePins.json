@@ -56,6 +56,13 @@
       "source": "LICENSE",
       "destination": "WindowsDesktop-10.0.15-LICENSE.txt",
       "sha256": "a89886665765362eb77e0f8e26602c924520041d1711b2eedc136434fe4d01ab"
+    },
+    {
+      "package": "SteamKit2",
+      "version": "3.5.0",
+      "source": "3rd party.txt",
+      "destination": "SteamKit2-3.5.0-THIRD-PARTY.txt",
+      "sha256": "b010160fc5599708e19f8642aa44e92e6afbfb6342914e8b3e19c4fa4556d212"
     }
   ]
 }

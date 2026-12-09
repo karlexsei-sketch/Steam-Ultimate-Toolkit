@@ -78,7 +78,7 @@ def inventory(assets_path, output):
             if not file.is_file() or file.is_symlink():
                 continue
             rel = file.relative_to(folder).as_posix()
-            if rel != explicit and not NOTICE.fullmatch(file.name):
+            if rel != explicit and file.name.lower() != "3rd party.txt" and not NOTICE.fullmatch(file.name):
                 continue
             if file.suffix.lower() not in ("", ".txt", ".md", ".html", ".htm", ".rst", ".rtf"):
                 continue

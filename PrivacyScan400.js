@@ -51,6 +51,9 @@ function scanRoot(root,proof={},diagnostics=false){
    const local=texts.some(t=>localIdentity(t));
    const eligible=/^app\/(?:[^/]+\/)*[^/]+\.(dll|exe)$/i.test(relative)&&!/^SteamCardProfitScanner\./i.test(entry.name)&&!local&&[...tags].every(k=>['PERSONAL_PATH','EMAIL_ADDRESS'].includes(k));
    const digest=crypto.createHash('sha256').update(buf).digest('hex');
+   // Exact public copyright contact from SteamRE/SteamKit tag 3.5.0, Git blob 4e5946e8d80f26064e21198fdf7a291fa2937e76.
+   // No wildcard exception: only this notice, exact bytes, and the sole EMAIL_ADDRESS finding.
+   if(relative==='LICENSES/SteamKit2-3.5.0-THIRD-PARTY.txt'&&digest==='b010160fc5599708e19f8642aa44e92e6afbfb6342914e8b3e19c4fa4556d212'&&!local&&tags.size===1&&tags.has('EMAIL_ADDRESS')){continue;}
    if(eligible&&Object.hasOwn(proof,relative)&&proof[relative]===digest){verifiedMetadata++;continue;}
    if(local)tags.add('CURRENT_USER_PATH');
    details.push({file:findings(relative).size||! /^[a-zA-Z0-9_.\/-]+$/.test(relative)?'[redacted filename]':relative,categories:[...tags],localIdentity:local});
