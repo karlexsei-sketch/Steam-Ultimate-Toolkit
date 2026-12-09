@@ -76,3 +76,18 @@ Private Windows CI now creates a Git archive of the exact tracked source revisio
 ## Self-contained runtime inventory results
 
 [Private inventory run 48430065412](https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/actions/runs/48430065412) succeeded: 17 packages, including Microsoft.NETCore.App.Runtime.win-x64 and Microsoft.WindowsDesktop.App.Runtime.win-x64, both at 10.0.15 (MIT declarations). The original NETCore LICENSE.TXT, THIRD-PARTY-NOTICES.TXT and WindowsDesktop LICENSE are required in the candidate packaging and verified after installation. The existing five original notice pins are retained. The copy stage recognizes exact restored runtime versions from downloadDependencies; a runtime update requires renewed notice review rather than silently accepting changed bytes. The inventory is not proof of legal clearance for the entire combined application. No application source or runtime implementation changed.
+
+## Closeout of the constrained remediation stage
+
+The owner instructed that no existing functionality may be removed, restricted or degraded, and that Valve must not be contacted or notified about the project. Where those constraints prevent further remediation, stop that part of the work and record the residual risks rather than changing behavior or claiming clearance.
+
+Verified evidence:
+
+- [Windows CI 48432201829](https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/actions/runs/48432201829), revision f24ec8d2d2f0648665ba73953cc856b4bb8ebd78: success, including isolated build, regression fixtures, privacy-checked candidate, installer installation/removal, and private exact-source archive. These are offline checks, not proof of live functionality or legal permission.
+- [Dependency inventory 48431759946](https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/actions/runs/48431759946): success.
+- [SteamKit source review 48431959201](https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/actions/runs/48431959201): success, including the pinned Protobufs submodule.
+- Application baseline comparison at 98b0831e345caad261aa72f17e753b4e30bbad05: 135 selected tracked application files match the pre-remediation baseline. This is a source-integrity result, not a guarantee of all live behavior.
+
+Remaining unresolved: the precise licensing grant for previously adapted Idle Master expression, compatibility of the combined GPL and Apache-2.0 code, Valve native SDK redistribution authorization and applicable service conditions, exact third-party source and relinking obligations, and any unverified third-party notices and artwork rights. No rights-holder authorization has been obtained for these issues. No external contact with Valve was made in this remediation stage. The project remains private; no public redistribution clearance is asserted.
+
+Status: **constrained licensing remediation stage closed with residual risks; public release remains uncleared.** This does not disable application features, revise the top-level license, remove third-party attribution, or authorize publication. A later legal resolution would require independently established rights and evidence consistent with the owner's constraints.
