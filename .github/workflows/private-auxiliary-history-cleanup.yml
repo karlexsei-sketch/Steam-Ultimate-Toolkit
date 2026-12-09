@@ -1,4 +1,4 @@
-name: Private auxiliary history cleanup
+name: Private auxiliary history verification
 on:
   workflow_dispatch:
   push:
@@ -7,99 +7,41 @@ on:
       - '.github/workflows/private-auxiliary-history-cleanup.yml'
 permissions:
   contents: read
-concurrency:
-  group: private-auxiliary-history-cleanup
-  cancel-in-progress: false
 jobs:
-  sanitize:
+  verify:
     if: github.event.repository.private == true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Verify equivalent parent histories and sanitize remaining UI review ref
+          persist-credentials: true
+      - name: Verify the already-cleaned UI review branch without rewriting it
         run: |
           python - <<'PY'
-          import json, os, re, sys
+          import json, os, re, subprocess
           from pathlib import Path
-          sys.path.insert(0, 'tools')
-          import PreparePrivateHistory411 as history
-          git=history.git
-          branch='ui-review-48421702033-1'
-          ref='refs/heads/'+branch
-          old='f187d424a39b4c69d7ece3e3ca3f7df47eca98a2'
-          original_parent='050efbc28eb0bf4c1686b8348641c31e00f61425'
-          clean_parent='2fc9c19405037cac453bc6b52d4ff348bbf17f58'
-          report={'schema':1,'branch':branch,'status':'INCOMPLETE'}
-          output=Path(os.environ['RUNNER_TEMP'])/'auxiliary-history-cleanup.json'
-          safe=re.compile(rb'[0-9]+\+[A-Za-z0-9-]+(?:\[bot\])?@users\.noreply\.github\.com')
-          def read(oid):
-              return history.parse(git('cat-file','commit',oid))
-          def parents(fields):
-              return [f[7:].decode('ascii') for f in fields if f.startswith(b'parent ')]
-          def stable(fields):
-              result=[]
-              for f in fields:
-                  if f.startswith((b'parent ',b'gpgsig ',b'gpgsig-sha256 ')):
-                      continue
-                  if f.startswith((b'author ',b'committer ')):
-                      m=history.IDENTITY.fullmatch(f)
-                      if not m: raise ValueError('Malformed identity')
-                      result.append(m[1]+b' '+m[4])
-                  else: result.append(f)
-              return result
-          def check_identity(fields):
-              seen=set()
-              for f in fields:
-                  if f.startswith((b'author ',b'committer ')):
-                      m=history.IDENTITY.fullmatch(f)
-                      if not m or not safe.fullmatch(m[3]) or m[1] in seen:
-                          raise ValueError('Unexpected commit email')
-                      seen.add(m[1])
-              if seen!={b'author',b'committer'}: raise ValueError('Missing identity')
+          ref = 'refs/heads/ui-review-48421702033-1'
+          expected = '4d3ebbd65fa18252c5e31405e1b34ebd932aabb1'
+          expected_tree = '46fa90c1ab5d372db1856a0c95c8325aed49da6d'
+          expected_parent = '2fc9c19405037cac453bc6b52d4ff348bbf17f58'
+          output = Path(os.environ['RUNNER_TEMP']) / 'auxiliary-history-cleanup.json'
+          report = {'schema': 1, 'branch': ref, 'status': 'INCOMPLETE'}
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True).strip()
           try:
-              remote=git('ls-remote','--heads','origin',ref).decode().split()
-              if remote!=[old,ref]: raise ValueError('Ref changed; no overwrite')
-              pairs={}
-              reverse={}
-              pending=[(original_parent,clean_parent)]
-              while pending:
-                  a,b=pending.pop()
-                  if a in pairs:
-                      if pairs[a]!=b: raise ValueError('Topology mismatch')
-                      continue
-                  if b in reverse: raise ValueError('Non-bijective history')
-                  af,ab=read(a); bf,bb=read(b)
-                  if stable(af)!=stable(bf) or ab!=bb:
-                      raise ValueError('History contents differ')
-                  check_identity(bf)
-                  ap,bp=parents(af),parents(bf)
-                  if len(ap)!=len(bp): raise ValueError('Parent count differs')
-                  pairs[a]=b; reverse[b]=a
-                  pending.extend(zip(ap,bp))
-              fields,body=read(old)
-              check_identity(fields)
-              if parents(fields)!=[original_parent]: raise ValueError('Unexpected UI parent')
-              rewritten=[b'parent '+clean_parent.encode('ascii') if f.startswith(b'parent ') else f
-                         for f in fields if not f.startswith((b'gpgsig ',b'gpgsig-sha256 '))]
-              raw=b'\n'.join(rewritten)+b'\n\n'+body
-              new=git('hash-object','-t','commit','-w','--stdin',data=raw).decode().strip()
-              nf,nb=read(new)
-              if nb!=body or stable(nf)!=stable(fields) or parents(nf)!=[clean_parent]:
-                  raise ValueError('UI commit mismatch')
-              if git('rev-parse',old+'^{tree}')!=git('rev-parse',new+'^{tree}'):
-                  raise ValueError('Tree changed')
-              git('push','--force-with-lease='+ref+':'+old,'origin',new+':'+ref)
-              if git('ls-remote','--heads','origin',ref).decode().split()!=[new,ref]:
-                  raise ValueError('Remote verification failed')
-              report.update(status='PASS',source=old,candidate=new,verified_parent_commits=len(pairs))
+              if git('ls-remote','--heads','origin',ref).split() != [expected,ref]:
+                  raise ValueError('Reviewed branch changed; manual review required')
+              if git('rev-parse',expected+'^{tree}') != expected_tree:
+                  raise ValueError('Reviewed tree differs')
+              if git('rev-list','--parents','-n','1',expected).split() != [expected,expected_parent]:
+                  raise ValueError('Reviewed parent differs')
+              safe = re.compile(r'[0-9]+\+[A-Za-z0-9-]+(?:\[bot\])?@users\.noreply\.github\.com')
+              records = git('log','--format=%H%x09%ae%x09%ce',expected).splitlines()
+              if not records or any(len(row.split('\t')) != 3 or not all(safe.fullmatch(x) for x in row.split('\t')[1:]) for row in records):
+                  raise ValueError('Unreviewed identity found')
+              report.update(status='PASS_ALREADY_CLEAN', commits=len(records), tree=expected_tree, head=expected, changed=False)
           finally:
               output.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
               print(json.dumps(report))
