@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify unchanged application baseline during private licensing work
+        if: github.event.repository.private == true
+        shell: pwsh
+        run: python tools/VerifyLegalWorkApplicationBaseline.py
       - name: Validate PowerShell and all JavaScript fixtures
         shell: pwsh
         run: |
