@@ -65,6 +65,10 @@ jobs:
       - name: Verify actual compiled ZIP and pinned key against update publisher contract
         shell: pwsh
         run: python tools/VerifyCompiledUpdateCandidate.py dist
+      - name: Exercise actual compiled update signature, extraction and offline startup
+        if: github.event.repository.private == true
+        shell: pwsh
+        run: ./tests/VerifyCompiledUpdateIntegration.ps1
       - name: Locate Inno Setup 6
         shell: pwsh
         run: |
