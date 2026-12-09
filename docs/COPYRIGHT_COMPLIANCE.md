@@ -41,3 +41,24 @@ No additional permission was requested, no original code was removed, and no new
 The private dependency license inventory workflow restores the Windows x64 self-contained dependency graph and records exact package versions, declared licenses, copyright metadata and copies of readable license/notice files with SHA-256 hashes. Its artifact is for review only. Package metadata is not proof of redistribution rights; match the inventory against the final archive, review the actual license texts and investigate missing notices or proprietary binaries. Valve's Steamworks documentation explicitly warns about GPL and Steamworks SDK compatibility for distribution via Steam; this is a serious issue requiring separate analysis for GitHub distribution as well. Microsoft documents WebView2 deployment, but deployment guidance does not establish GPL compatibility. Neither issue is marked resolved.
 
 The repository stays private until the owner authorizes applicable licensing and the remaining rights issues are resolved. No permission request, deletion, or change of top-level license is made here.
+
+## Actual restored dependencies — 9 December 2026
+
+[Private inventory run 48428960917](https://github.com/karlexsei-sketch/Steam-Ultimate-Toolkit/actions/runs/48428960917) succeeded. The restored win-x64 graph contains 15 packages. This is not a complete list of self-contained runtime packs or proof of the shipped binaries.
+
+| Package | Version | Declared license |
+| --- | --- | --- |
+| HtmlAgilityPack | 1.13.1 | MIT |
+| Microsoft.Data.Sqlite, Microsoft.Data.Sqlite.Core | 10.0.14 | MIT |
+| Microsoft.Web.WebView2 | 1.0.4191.47 | BSD-3-Clause terms in actual LICENSE.txt; NOTICE.txt also supplied |
+| protobuf-net, protobuf-net.Core | 3.4.30 | Apache-2.0 |
+| QRCoder | 1.9.0 | MIT |
+| SQLitePCLRaw.bundle_e_sqlite3, core, lib.e_sqlite3, provider.e_sqlite3 | 2.1.13 | Apache-2.0 |
+| SteamKit2 | 3.5.0 | NuGet expression LGPL-2.1-only; actual license.txt permits 2.1 or later. Preserve both observations; verify exact source grant. |
+| Steamworks.NET.MonoGame | 2026.6.12 | MIT wrapper; native Valve SDK binary separate |
+| System.IO.Hashing | 10.0.12 | MIT |
+| ZstdSharp.Port | 0.8.8 | MIT |
+
+Four exact upstream notices (WebView2 LICENSE and NOTICE, QRCoder LICENSE, SteamKit2 copyright/permission statement) are now required at build time and verified after installation against the hashes from the actual inventory. No runtime files or code were changed. The existing GPL/LGPL texts remain included. The original System.IO.Hashing third-party notices and other packages' copyright/license texts still require complete packaging review; the .NET runtime packs need separate inventory.
+
+Apache-2.0 is compatible with GPL-3.0, but not GPL-2.0-only according to [Apache Software Foundation](https://www.apache.org/licenses/GPL-compatibility.html). Do not simply switch the combined program to GPL-2.0. The actual Idle Master upstream source does not establish a later-version grant for the adapted portions; preserve its attribution and assess the exact borrowed expression and history before selecting a license. The separate [Valve SDK access agreement](https://partner.steamgames.com/documentation/sdk_access_agreement) must permit the intended use and distribution; an MIT wrapper does not establish permission for the native DLL. No public release is authorized by this report.

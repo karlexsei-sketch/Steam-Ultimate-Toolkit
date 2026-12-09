@@ -42,6 +42,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed. No installer was generated.' }
     foreach ($file in 'Install.ps1','Install.cmd','Uninstall.ps1','ReleaseManifest390.ps1','README_RU.md','README.md','README.ru.md','USER_GUIDE.md','USER_GUIDE.ru.md','FAQ.md','PRIVACY.md','PRIVACY.ru.md','SECURITY.md','CHANGELOG.md','LICENSE-NOTICE.md','THIRD_PARTY_NOTICES.md','PLUGIN_SDK_RU.md','RELEASE_SIGNING_RU.md','ROADMAP_82_RU.md','ACCEPTANCE_RESULTS_V390.csv','PRIVACY_RELEASE_RU.md') { Copy-Item (Join-Path $clean $file) $out }
     Copy-Item (Join-Path $clean 'LICENSES') $out -Recurse
+    . (Join-Path $PSScriptRoot 'tools/CopyVerifiedLicenseNotices.ps1')
+    Copy-VerifiedLicenseNotices (Join-Path $clean 'obj/project.assets.json') (Join-Path $out 'LICENSES')
     # Prove public dependency metadata before removing the isolated restore graph.
     Get-ChildItem -LiteralPath (Join-Path $out 'app') -File -Recurse -Filter '*.pdb' | Remove-Item -Force
     $approved=& $node.Source (Join-Path $PSScriptRoot 'PrivacyScan400.js') --prove $out (Join-Path $clean 'obj\project.assets.json')

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "package": "Microsoft.Web.WebView2",
+      "version": "1.0.4191.47",
+      "source": "LICENSE.txt",
+      "destination": "WebView2-1.0.4191.47-LICENSE.txt",
+      "sha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55"
+    },
+    {
+      "package": "Microsoft.Web.WebView2",
+      "version": "1.0.4191.47",
+      "source": "NOTICE.txt",
+      "destination": "WebView2-1.0.4191.47-NOTICE.txt",
+      "sha256": "106423785c5b7eba0a8e61d1837f2132e9c828e20ad530f565d981c1df60dd90"
+    },
+    {
+      "package": "QRCoder",
+      "version": "1.9.0",
+      "source": "LICENSE.txt",
+      "destination": "QRCoder-1.9.0-LICENSE.txt",
+      "sha256": "fde71b40fff47192a02738042cb39fa780635daa00827771bec65366ccd1e46d"
+    },
+    {
+      "package": "SteamKit2",
+      "version": "3.5.0",
+      "source": "license.txt",
+      "destination": "SteamKit2-3.5.0-COPYRIGHT.txt",
+      "sha256": "d0c87e66d00e92e13cfa07158bf07e9be65e18aa5220d06af8532092521e78fa"
+    }
+  ]
+}

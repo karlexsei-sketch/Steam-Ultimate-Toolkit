@@ -29,6 +29,10 @@ foreach($notice in @('LICENSE-NOTICE.md','THIRD_PARTY_NOTICES.md','LICENSES/Idle
     if((Get-FileHash -LiteralPath $archived -Algorithm SHA256).Hash -cne $expected -or (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -cne $expected){throw "License notice mismatch: $notice"}
 }
 Write-Host 'PASS: third-party notices and included license texts preserved in installer.'
+. (Join-Path $PSScriptRoot 'tools/CopyVerifiedLicenseNotices.ps1')
+Assert-VerifiedLicenseNotices (Join-Path $payload 'LICENSES')
+Assert-VerifiedLicenseNotices (Join-Path $installed 'release-docs/LICENSES')
+Write-Host 'PASS: exact upstream package notices survive installation.'
 if(Test-Path -LiteralPath $profile){throw 'Installer created account state unexpectedly.'}
 # A sentinel in the user-data directory must survive uninstall. Never use a real profile here.
 New-Item -ItemType Directory -Path $profile -ErrorAction Stop | Out-Null
