@@ -139,7 +139,7 @@
     },
     {
       "path": "GlobalAudit400.cs",
-      "sha256": "a44f4ea3dbd35d6d5cb1be5b83814b04056ae045f89dd4debf9aa113b2d3d6ed"
+      "sha256": "be445a46f282a803fd90f8a2743c0d6b3fa385424571a130f14fd1704261fce5"
     },
     {
       "path": "GlobalUsings.cs",
@@ -451,7 +451,7 @@
     },
     {
       "path": "SteamAutomation111.cs",
-      "sha256": "95cd58f16e7cef7fd4632914c0a65ef6b9c096f8e454d53f0cdb7b750eaa5062"
+      "sha256": "de22d1d4c271d43a64af4994d2991c68f8f8d1245d22be9d767778b7240e9874"
     },
     {
       "path": "SteamBrowser.cs",
@@ -475,7 +475,7 @@
     },
     {
       "path": "SteamLibrary.cs",
-      "sha256": "4ea9a2ba8a436d4ce99ca08b3cbd3bd51ba53f4e8e205f2aa0a824e80d476978"
+      "sha256": "b2113918f9e31ca6338e005c2bb2a66b9fe205abc0ebacfdb0e3b1ca4f86c364"
     },
     {
       "path": "SteamLogin.cs",

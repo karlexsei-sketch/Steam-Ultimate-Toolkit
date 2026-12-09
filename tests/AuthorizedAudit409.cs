@@ -143,27 +143,11 @@ internal static class AuthorizedAudit409
             if(!read)return;
             check="library";
             if(store==null){Add(n,"library","BLOCKED","STORE_UNCONFIRMED");Add(n,"wallet","BLOCKED","STORE_UNCONFIRMED");return;}
-            try{var owned=await Browser111.OwnedStore400(core,id,ct);Add(n,"library",owned.Count>0?"PASS":"BLOCKED",owned.Count>0?"OWNERSHIP_VERIFIED":"EMPTY_OR_UNCONFIRMED");}
-            catch(InvalidDataException){
-                // A zero-length owned-app array must be read from the authenticated export,
-                // not inferred from an exception. This proves only an empty response; the
-                // production importer still rejects it, so the result stays PARTIAL.
-                var source=core.Source;
-                bool empty=false;
-                if(Browser111.Page(source,"store.steampowered.com","/dynamicstore/userdata")&&new Uri(source).Query==new Uri(SteamLibrary.BrowserExportUrl).Query){
-                    Browser111.CheckExpected154(await Browser111.CookieIdentity154(core,source,ct)??"",id);
-                    using var raw=await Browser111.Read(core,"document.querySelector('pre')?.innerText ?? document.body?.innerText ?? ''",ct);
-                    if(raw.RootElement.ValueKind==JsonValueKind.String){
-                        try{
-                            using var data=JsonDocument.Parse(raw.RootElement.GetString()??"");
-                            empty=data.RootElement.ValueKind==JsonValueKind.Object&&data.RootElement.TryGetProperty("rgOwnedApps",out var apps)&&apps.ValueKind==JsonValueKind.Array&&apps.GetArrayLength()==0;
-                        }catch(JsonException){}
-                    }
-                    Browser111.CheckExpected154(await Browser111.CookieIdentity154(core,source,ct)??"",id);
-                    empty=empty&&core.Source==source;
-                }
-                Add(n,"library",empty?"PARTIAL":"BLOCKED",empty?"EMPTY_LIBRARY_CONFIRMED":"EXPORT_UNCONFIRMED");
+            try{
+                var owned=await Browser111.OwnedStore400(core,id,ct);
+                Add(n,"library","PASS",owned.Count>0?"OWNERSHIP_VERIFIED":"EMPTY_LIBRARY_CONFIRMED");
             }
+            catch(InvalidDataException){Add(n,"library","BLOCKED","EXPORT_UNCONFIRMED");}
             catch(SteamAccessException){Add(n,"library","BLOCKED","STEAM_ACCESS");}
             catch(OperationCanceledException){Add(n,"library","BLOCKED","TIMEOUT");}
             catch(Exception){Add(n,"library","FAIL","RUNTIME_ERROR");}

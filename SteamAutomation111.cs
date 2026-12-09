@@ -117,7 +117,7 @@ internal static class Browser111
         CheckExpected154(await CookieIdentity154(c,source,ct)??"",profile);
         using var j=await Read(c,"document.querySelector('pre')?.innerText ?? document.body?.innerText ?? ''",ct);
         if(j.RootElement.ValueKind!=JsonValueKind.String)throw new InvalidDataException("Steam не вернул JSON библиотеки.");
-        var ids=SteamLibrary.ParseStoreExport(j.RootElement.GetString()??"");
+        var ids=SteamLibrary.ParseStoreExport(j.RootElement.GetString()??"",verifiedIdentity:true);
         CheckExpected154(await CookieIdentity154(c,source,ct)??"",profile);
         ct.ThrowIfCancellationRequested();if(c.Source!=source)throw new InvalidDataException("Страница библиотеки изменилась.");
         return ids;

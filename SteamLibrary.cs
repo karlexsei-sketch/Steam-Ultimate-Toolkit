@@ -36,7 +36,9 @@ public static class SteamLibrary
         if(ids.Count==0)throw new InvalidDataException("Steam вернул пустой список; невозможно отличить пустую библиотеку от закрытой. Используйте импорт из Steam.");
         return ids;
     }
-    public static HashSet<int> ParseStoreExport(string raw)
+    public static HashSet<int> ParseStoreExport(string raw)=>ParseStoreExport(raw,false);
+    // Only the verified browser path may opt in to an authenticated empty library.
+    internal static HashSet<int> ParseStoreExport(string raw,bool verifiedIdentity)
     {
         using var doc=JsonDocument.Parse(raw);var root=doc.RootElement;
         if(root.ValueKind!=JsonValueKind.Object||!root.TryGetProperty("rgOwnedApps",out var apps)||apps.ValueKind!=JsonValueKind.Array)
@@ -47,7 +49,7 @@ public static class SteamLibrary
             if(!int.TryParse(app.ToString(),out int id)||id<=0)throw new InvalidDataException("Некорректный AppID в экспорте Steam.");
             ids.Add(id);
         }
-        if(ids.Count==0)throw new InvalidDataException("Steam вернул пустой список. Проверьте, что в браузере выполнен вход в нужный аккаунт.");
+        if(ids.Count==0&&!verifiedIdentity)throw new InvalidDataException("Steam вернул пустой список. Проверьте, что в браузере выполнен вход в нужный аккаунт.");
         return ids;
     }
 }
