@@ -477,3 +477,15 @@ STEAM • доступность с этого ПК	STEAM • availability from 
 Ожидание проверки	Waiting for check	Warten auf Prüfung
 Диагностика соединений	Connection diagnostics	Verbindungsdiagnose
 STEAMLVLUP — внешний сервис подбора наборов карточек и повышения уровня Steam.	STEAMLVLUP — external service for finding card sets and increasing Steam level.	STEAMLVLUP — externer Dienst für Kartensätze und Steam-Level.
+Отмена операции	Cancel operation	Vorgang abbrechen
+Сворачивать в трей при минимизации	Minimize to system tray	Beim Minimieren in den Infobereich
+Восстановить вход	Restore sign-in	Anmeldung wiederherstellen
+Обновить страницу	Refresh page	Seite aktualisieren
+Стакан / сторонние площадки	Order book / third-party marketplaces	Orderbuch / externe Marktplätze
+В режиме автостатуса текст при старте (или текст из раздела ниже, если верхнее поле пустое) отправляется автоматически вместе с выбранным AppID. Steam может оставить официальное название игры. При выключенном автостатусе верхнее поле используется для обычного Rich Presence.	With automatic status enabled, the start text (or the text below if the upper field is empty) is sent with the selected AppID. Steam may retain the official game name. When automatic status is disabled, the upper field is used for standard Rich Presence.	Bei automatischem Status wird der Starttext (oder der untere Text bei leerem oberen Feld) zusammen mit der gewählten AppID gesendet. Steam kann den offiziellen Spielnamen beibehalten. Ohne automatischen Status dient das obere Feld der normalen Rich Presence.
+Общий вход Steam	Shared Steam sign-in	Gemeinsame Steam-Anmeldung
+ПОЛЬЗОВАТЕЛЬСКИЙ СТАТУС STEAM	CUSTOM STEAM STATUS	BENUTZERDEFINIERTER STEAM-STATUS
+Показать статус	Show status	Status anzeigen
+Произвольный текст активности под ником (стороннее приложение, без создания ярлыка). Для прямого сеанса подтвердите вход QR-кодом. При запуске часов с автоматическим статусом используется эта же сессия; не запускайте одновременно фарм или другую игру. Видимость зависит от Steam и приватности.	Custom activity text below your nickname (third-party app, without creating a shortcut). For a direct session, confirm sign-in via QR code. Playtime with automatic status uses the same session; do not farm cards or launch another game simultaneously. Visibility depends on Steam and privacy settings.	Benutzerdefinierter Aktivitätstext unter dem Nicknamen (Drittanbieter-App ohne Verknüpfung). Anmeldung für eine direkte Sitzung per QR-Code bestätigen. Spielzeit mit automatischem Status nutzt dieselbe Sitzung; nicht gleichzeitig Karten farmen oder ein anderes Spiel starten. Sichtbarkeit hängt von Steam und Privatsphäre ab.
+Статус не установлен.	No status set.	Kein Status festgelegt.
+Убрать статус	Clear status	Status entfernen

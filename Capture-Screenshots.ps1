@@ -21,7 +21,11 @@ try {
  New-Item -ItemType Directory -Path $OutputDirectory -ErrorAction Stop | Out-Null
  foreach($image in $images){Copy-Item -LiteralPath $image.FullName -Destination $OutputDirectory}
  Copy-Item -LiteralPath (Join-Path $root 'ui-smoke.json') -Destination $OutputDirectory
- Write-Host 'Captured 17 actual WPF client views with an empty, isolated profile. Review images before publishing.'
+ $untranslated=@($result.languageReview | ForEach-Object { $_.untranslated } | Where-Object { $_ } | Sort-Object -Unique)
+ if($Language -eq 'en' -and $untranslated.Count -gt 0){
+   Write-Warning "English screenshot review: $($untranslated.Count) untranslated labels. Do not publish."
+ }
+ Write-Host "Captured 17 actual WPF client views in $Language with an empty, isolated profile; untranslated labels: $($untranslated.Count). Review images before publishing."
 } finally {
  if($process -and !$process.HasExited){$process.Kill();$process.WaitForExit(10000)|Out-Null}
  if($process -and !$process.HasExited){throw 'Screenshot process still running.'}
