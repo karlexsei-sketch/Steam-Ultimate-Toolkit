@@ -1,0 +1,88 @@
+name: Private authorized Steam read-only audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/authorized-steam-audit.yml'
+      - 'tests/AuthorizedAudit409.cs'
+permissions:
+  contents: read
+concurrency:
+  group: steam-authorized-audit
+  cancel-in-progress: false
+jobs:
+  authorized:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compile isolated audit entry point
+        shell: pwsh
+        run: |
+          dotnet build SteamCardProfitScanner.csproj -c Release -p:AuthorizedAudit=true -o "${{ runner.temp }}/steam-authorized-bin"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Read-only authentication and session checks
+        shell: pwsh
+        env:
+          STEAM_TEST_LOGIN_1: ${{ secrets.STEAM_TEST_LOGIN_1 }}
+          STEAM_TEST_PASSWORD_1: ${{ secrets.STEAM_TEST_PASSWORD_1 }}
+          STEAM_TEST_LOGIN_2: ${{ secrets.STEAM_TEST_LOGIN_2 }}
+          STEAM_TEST_PASSWORD_2: ${{ secrets.STEAM_TEST_PASSWORD_2 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./AuditCleanup400.ps1
+          $id = [guid]::NewGuid().ToString('N')
+          $exe = Join-Path $env:RUNNER_TEMP 'steam-authorized-bin/SteamCardProfitScanner.exe'
+          $raw = Join-Path $env:RUNNER_TEMP ('private-audit-'+$id+'.json')
+          $out = Join-Path $env:RUNNER_TEMP 'steam-authorized-safe'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $p = $null
+          $cleanup = $true
+          $status = 'NOT_ACCEPTED'
+          $names = @('STEAM_TEST_LOGIN_1','STEAM_TEST_PASSWORD_1','STEAM_TEST_LOGIN_2','STEAM_TEST_PASSWORD_2')
+          try {
+            $p = Start-Process -FilePath $exe -ArgumentList @($id, ('"'+$raw+'"')) -PassThru
+            foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$null,'Process') }
+            if (!$p.WaitForExit(480000)) { throw 'Audit timed out.' }
+            if (!(Test-Path -LiteralPath $raw)) { throw 'No audit marker.' }
+            $report = Get-Content -LiteralPath $raw -Raw -Encoding UTF8 | ConvertFrom-Json
+            $checks = @('login','restore','switch','library','wallet','isolation','runner')
+            $states = @('PASS','PARTIAL','BLOCKED','FAIL')
+            $reasons = @('MISSING_SECRET','FORM_UNCONFIRMED','STEAM_COOLDOWN','GUARD_OR_CHALLENGE','LOGIN_UNCONFIRMED','IDENTITY_UNCONFIRMED','BOTH_HOSTS','ONE_HOST','TIMEOUT','STEAM_ACCESS','RUNTIME_ERROR','STORE_UNCONFIRMED','OWNERSHIP_VERIFIED','EMPTY_OR_UNCONFIRMED','WALLET_VERIFIED','WALLET_UNCONFIRMED','DISTINCT_PROFILES','SAME_IDENTITY_OR_PROFILE','TWO_IDENTITIES_REQUIRED')
+            $rows = @()
+            if ($report.schema -ne 1 -or $report.completed -isnot [bool] -or @($report.results).Count -gt 30) { throw 'Invalid marker.' }
+            foreach ($r in $report.results) {
+              if ($r.Account -isnot [long] -and $r.Account -isnot [int]) { throw 'Invalid slot.' }
+              if ($r.Account -notin @(0,1,2) -or $r.Check -cnotin $checks -or $r.State -cnotin $states -or $r.Reason -cnotin $reasons) { throw 'Invalid row.' }
+              $rows += @{account=[int]$r.Account;check=[string]$r.Check;state=[string]$r.State;reason=[string]$r.Reason}
+            }
+            if (@($rows | Group-Object account,check | Where-Object Count -gt 1).Count -ne 0) { throw 'Duplicate rows.' }
+            $required = @('1/login','2/login','0/isolation','1/restore','2/restore','1/library','2/library','1/wallet','2/wallet','1/switch')
+            $passed = @($rows | Where-Object state -eq 'PASS' | ForEach-Object { "$($_.account)/$($_.check)" })
+            if ($report.completed -and $p.ExitCode -eq 0 -and @($required | Where-Object { $_ -cnotin $passed }).Count -eq 0 -and @($rows | Where-Object state -ne 'PASS').Count -eq 0) { $status = 'READ_ONLY_SCOPE_PASS' }
+            @{schema=1;commit=$env:GITHUB_SHA;scope='Private read-only; not full acceptance';status=$status;completed=$report.completed;results=$rows} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'authorized-safe.json') -Encoding utf8
+            foreach ($r in $rows) { Write-Host "Account $($r.account): $($r.check) $($r.state) ($($r.reason))" }
+          } catch {
+            Write-Host 'Authorized audit incomplete; raw diagnostics withheld.'
+          } finally {
+            foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$null,'Process') }
+            if ($p) { if (!$p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }; $p.Dispose() }
+            if (Test-Path -LiteralPath $raw) { Remove-Item -LiteralPath $raw -Force -ErrorAction SilentlyContinue }
+            try { Remove-IsolatedAudit400 $id } catch { $cleanup = $false }
+          }
+          if (!$cleanup -or $status -ne 'READ_ONLY_SCOPE_PASS') { exit 1 }
+      - name: Upload allowlisted status only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-steam-readonly-status
+          path: ${{ runner.temp }}/steam-authorized-safe/authorized-safe.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,170 @@
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+namespace SteamCardProfitScanner;
+
+// CI-only entry point. One password submission per account, no challenge bypass.
+internal static class AuthorizedAudit409
+{
+    sealed record Result(int Account,string Check,string State,string Reason);
+    sealed record Credentials(string? Login,string? Secret);
+    static readonly List<Result> Rows=new();
+    static void Add(int n,string check,string state,string reason)=>Rows.Add(new(n,check,state,reason));
+    static Credentials Take(int n)
+    {
+        string l="STEAM_TEST_LOGIN_"+n,p="STEAM_TEST_PASSWORD_"+n;
+        var value=new Credentials(Environment.GetEnvironmentVariable(l),Environment.GetEnvironmentVariable(p));
+        Environment.SetEnvironmentVariable(l,null);
+        Environment.SetEnvironmentVariable(p,null);
+        return value;
+    }
+    static bool LoginPage(string? url)=>SteamIdentity142.Trusted(url)&&Uri.TryCreate(url,UriKind.Absolute,out var u)&&u.IdnHost=="store.steampowered.com"&&u.AbsolutePath.TrimEnd('/')=="/login";
+    const string Form="""
+        const valid=()=>location.origin==='https://store.steampowered.com'&&/^\/login\/?$/.test(location.pathname);
+        const visible=e=>e instanceof HTMLElement&&e.getClientRects().length>0&&!e.disabled&&!e.readOnly&&getComputedStyle(e).visibility==='visible';
+        const forms=()=>[...document.forms].map(f=>({p:[...f.querySelectorAll('input[type=password]')].filter(visible),u:[...f.querySelectorAll('input[type=text],input[type=email],input:not([type])')].filter(visible),b:[...f.querySelectorAll('button[type=submit],button:not([type]),input[type=submit]')].filter(visible)})).filter(x=>x.p.length===1&&x.u.length===1&&x.b.length===1);
+        """;
+    static async Task<bool> Bool(CoreWebView2 c,string script,CancellationToken ct)
+    {
+        using var result=await Browser111.Read(c,script,ct);
+        return result.RootElement.ValueKind==JsonValueKind.True;
+    }
+    static void Configure(CoreWebView2 c)
+    {
+        c.Settings.IsPasswordAutosaveEnabled=false;c.Settings.IsGeneralAutofillEnabled=false;
+        c.Settings.IsWebMessageEnabled=false;c.Settings.AreDevToolsEnabled=false;c.Settings.AreHostObjectsAllowed=false;
+        c.NavigationStarting+=(_,e)=>{if(!SteamWebPages.Allowed(e.Uri))e.Cancel=true;};
+        c.NewWindowRequested+=(_,e)=>e.Handled=true;
+        c.NavigationCompleted+=(_,e)=>SteamLimits121.RecordBrowserResponse(c.Source,e.HttpStatusCode);
+    }
+    static async Task<string?> Login(Window host,int n,Credentials cred,CancellationToken ct)
+    {
+        if(string.IsNullOrEmpty(cred.Login)||string.IsNullOrEmpty(cred.Secret)){Add(n,"login","BLOCKED","MISSING_SECRET");return null;}
+        var fresh=SteamSession126.NewName();
+        using var web=new WebView2();host.Content=web;
+        try{
+            var env=await SteamSession126.Environment152(SteamSession126.NewFolder(fresh)).WaitAsync(TimeSpan.FromSeconds(35),ct);
+            await web.EnsureCoreWebView2Async(env).WaitAsync(TimeSpan.FromSeconds(35),ct);
+            var core=web.CoreWebView2;Configure(core);
+            await Browser111.Navigate(core,"https://store.steampowered.com/login/?redir=account%2F&l=english",ct,true);
+            var until=DateTimeOffset.UtcNow.AddSeconds(35);bool ready=false;
+            while(DateTimeOffset.UtcNow<until){
+                ct.ThrowIfCancellationRequested();
+                if(LoginPage(core.Source)&&await Bool(core,"(()=>{"+Form+"return valid()&&forms().length===1;})()",ct)){ready=true;break;}
+                await Task.Delay(1000,ct);
+            }
+            if(!ready||!LoginPage(core.Source)){Add(n,"login","BLOCKED","FORM_UNCONFIRMED");return null;}
+            // JSON encoding prevents script injection by credential text. Origin and form are rechecked inside script.
+            var values=JsonSerializer.Serialize(new[]{cred.Login,cred.Secret});
+            var script="(()=>{"+Form+"""
+                if(!valid())return false;
+                const f=forms();if(f.length!==1)return false;
+                const {u,p,b}=f[0];
+                const values=
+                """+values+"""
+                ;
+                const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
+                if(!set)return false;
+                for(const [field,value] of [[u[0],values[0]],[p[0],values[1]]]){
+                    set.call(field,value);field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
+                }
+                if(!valid()||!visible(b[0]))return false;
+                b[0].click();return true;
+                })()
+                """;
+            if(!await Bool(core,script,ct)){Add(n,"login","BLOCKED","FORM_UNCONFIRMED");return null;}
+            until=DateTimeOffset.UtcNow.AddSeconds(65);bool signed=false;
+            while(DateTimeOffset.UtcNow<until){
+                ct.ThrowIfCancellationRequested();
+                if(SteamLimits121.IsBlocked("store.steampowered.com")){Add(n,"login","BLOCKED","STEAM_COOLDOWN");return null;}
+                if(LoginPage(core.Source)&&await Bool(core,"(()=>!!document.querySelector('input[autocomplete=one-time-code],iframe[src*=captcha]') || /confirm your sign in|check your email|enter the code|approve.*sign.in|подтвердите вход/i.test(document.body?.innerText||''))()",ct)){
+                    Add(n,"login","BLOCKED","GUARD_OR_CHALLENGE");return null;
+                }
+                if(!LoginPage(core.Source)&&SteamIdentity142.Trusted(core.Source)&&await Browser111.ReadIdentity154(core,ct)!=null){signed=true;break;}
+                await Task.Delay(1000,ct);
+            }
+            if(!signed){Add(n,"login","BLOCKED","LOGIN_UNCONFIRMED");return null;}
+            var store=await Browser111.Probe154(core,"store.steampowered.com",ct);
+            var community=await Browser111.Probe154(core,"steamcommunity.com",ct);
+            var id=store??community;
+            if(id==null){Add(n,"login","BLOCKED","IDENTITY_UNCONFIRMED");return null;}
+            if(store!=null&&community!=null)Browser111.CheckExpected154(community,store);
+            SteamSession126.Bind(id,fresh);
+            Add(n,"login",store!=null&&community!=null?"PASS":"PARTIAL",store!=null&&community!=null?"BOTH_HOSTS":"ONE_HOST");
+            return id;
+        }catch(OperationCanceledException){Add(n,"login","BLOCKED","TIMEOUT");return null;}
+        catch(SteamAccessException){Add(n,"login","BLOCKED","STEAM_ACCESS");return null;}
+        catch(Exception){Add(n,"login","FAIL","RUNTIME_ERROR");return null;}
+        finally{host.Content=null;}
+    }
+    static async Task Restore(Window host,int n,string id,CancellationToken ct,bool read)
+    {
+        using var web=new WebView2();host.Content=web;
+        string check=read?"restore":"switch";
+        try{
+            var core=await Browser111.Init(web,id).WaitAsync(ct);
+            var store=await Browser111.Probe154(core,"store.steampowered.com",ct);
+            if(store!=null)Browser111.CheckExpected154(store,id);
+            var community=await Browser111.Probe154(core,"steamcommunity.com",ct);
+            if(community!=null)Browser111.CheckExpected154(community,id);
+            Add(n,check,store!=null&&community!=null?"PASS":store!=null||community!=null?"PARTIAL":"BLOCKED",store!=null&&community!=null?"BOTH_HOSTS":store!=null||community!=null?"ONE_HOST":"IDENTITY_UNCONFIRMED");
+            if(!read)return;
+            check="library";
+            if(store==null){Add(n,"library","BLOCKED","STORE_UNCONFIRMED");Add(n,"wallet","BLOCKED","STORE_UNCONFIRMED");return;}
+            try{var owned=await Browser111.OwnedStore400(core,id,ct);Add(n,"library",owned.Count>0?"PASS":"BLOCKED",owned.Count>0?"OWNERSHIP_VERIFIED":"EMPTY_OR_UNCONFIRMED");}
+            catch(InvalidDataException){Add(n,"library","BLOCKED","EMPTY_OR_UNCONFIRMED");}
+            catch(SteamAccessException){Add(n,"library","BLOCKED","STEAM_ACCESS");}
+            catch(OperationCanceledException){Add(n,"library","BLOCKED","TIMEOUT");}
+            catch(Exception){Add(n,"library","FAIL","RUNTIME_ERROR");}
+            check="wallet";
+            var verified=await Browser111.Probe154(core,"store.steampowered.com",ct);
+            if(verified==null){Add(n,"wallet","BLOCKED","STORE_UNCONFIRMED");return;}
+            Browser111.CheckExpected154(verified,id);
+            var at=DateTimeOffset.UtcNow;
+            await WalletCapture390.Capture(core,id,ct);
+            var wallet=WalletCapture390.Read(id);
+            bool fresh=wallet!=null&&wallet.At>=at;
+            Add(n,"wallet",fresh?"PASS":"BLOCKED",fresh?"WALLET_VERIFIED":"WALLET_UNCONFIRMED");
+        }catch(OperationCanceledException){Add(n,check,"BLOCKED","TIMEOUT");}
+        catch(SteamAccessException){Add(n,check,"BLOCKED","STEAM_ACCESS");}
+        catch(Exception){Add(n,check,"FAIL","RUNTIME_ERROR");}
+        finally{host.Content=null;}
+    }
+    [STAThread] public static void Main(string[] args)
+    {
+        var first=Take(1);var second=Take(2);
+        if(args.Length!=2||!Guid.TryParseExact(args[0],"N",out _)){Environment.ExitCode=2;return;}
+        bool complete=false;
+        try{
+            Audit301.Setup(args[0]);
+            var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+            var host=new Window{Title="Private CI Steam audit",Width=1000,Height=800,ShowInTaskbar=false};
+            app.DispatcherUnhandledException+=(_,e)=>{e.Handled=true;Add(0,"runner","FAIL","RUNTIME_ERROR");app.Shutdown(1);};
+            host.Loaded+=async(_,_)=>{
+                using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(7));var ct=timeout.Token;
+                try{
+                    var a=await Login(host,1,first,ct);
+                    string? b=null;
+                    if(SteamLimits121.IsBlocked("store.steampowered.com"))Add(2,"login","BLOCKED","STEAM_COOLDOWN");
+                    else b=await Login(host,2,second,ct);
+                    if(a!=null&&b!=null){
+                        bool distinct=a!=b&&SteamSession126.Folder(a)!=SteamSession126.Folder(b);
+                        Add(0,"isolation",distinct?"PASS":"FAIL",distinct?"DISTINCT_PROFILES":"SAME_IDENTITY_OR_PROFILE");
+                        if(distinct){await Restore(host,1,a,ct,true);await Restore(host,2,b,ct,true);await Restore(host,1,a,ct,false);}
+                    }else{
+                        Add(0,"isolation","BLOCKED","TWO_IDENTITIES_REQUIRED");
+                        if(a!=null)await Restore(host,1,a,ct,true);
+                        if(b!=null)await Restore(host,2,b,ct,true);
+                    }
+                    complete=true;
+                }catch(Exception){Add(0,"runner","FAIL","RUNTIME_ERROR");}
+                finally{host.Content=null;app.Shutdown();}
+            };
+            app.Run(host);
+        }catch(Exception){Add(0,"runner","FAIL","RUNTIME_ERROR");}
+        finally{try{File.WriteAllText(args[1],JsonSerializer.Serialize(new{schema=1,completed=complete,results=Rows.ToArray()}));}catch{complete=false;}}
+        Environment.ExitCode=complete&&!Rows.Any(r=>r.State=="FAIL")?0:1;
+    }
+}

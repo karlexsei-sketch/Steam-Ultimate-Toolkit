@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
     <DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Deterministic>true</Deterministic><PathMap>$(MSBuildProjectDirectory)=/_/SCPS</PathMap><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>
     <Version>4.0.0</Version><InformationalVersion>4.0.0-RC4</InformationalVersion><EnableWindowsTargeting>true</EnableWindowsTargeting><DefaultItemExcludes>$(DefaultItemExcludes);dist/**;tests/**;audit-results-*/**;global-results-*/**</DefaultItemExcludes>
+    <StartupObject Condition="'$(AuthorizedAudit)' == 'true'">SteamCardProfitScanner.AuthorizedAudit409</StartupObject>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Steamworks.NET.MonoGame" Version="2026.6.12" />
@@ -13,4 +14,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47" />
   </ItemGroup>
   <ItemGroup><None Update="PLUGIN_SDK_RU.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /><EmbeddedResource Include="Locales130.tsv" LogicalName="SteamCardProfitScanner.Locales130.tsv" /></ItemGroup>
+  <ItemGroup Condition="'$(AuthorizedAudit)' == 'true'">
+    <Compile Include="tests/AuthorizedAudit409.cs" />
+  </ItemGroup>
 </Project>
