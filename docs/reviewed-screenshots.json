@@ -1,0 +1,104 @@
+[
+  {
+    "file": "screen-01.png",
+    "sha256": "b1bf2e4a70e97508eb53b879db371f0087815ccca6bb750f5ff900331d825de1",
+    "en": "Home",
+    "ru": "Главная"
+  },
+  {
+    "file": "screen-02.png",
+    "sha256": "93e1e6357410903023a004dd3052a8dbdd02ebf8e84e2cfdac97af38c13fad91",
+    "en": "Card scanner",
+    "ru": "Сканер карточек"
+  },
+  {
+    "file": "screen-03.png",
+    "sha256": "bf5a24dac952221e1466915a00915fe7a205a35e1977ecc68fa8d601286fd96c",
+    "en": "Trading terminal",
+    "ru": "Торговый терминал"
+  },
+  {
+    "file": "screen-04.png",
+    "sha256": "bbfb516fc77dfa049c443f6e4c4b6d4dba9673fc8dca9eaeeebc69d3c4167e12",
+    "en": "Inventory PRO",
+    "ru": "Инвентарь PRO"
+  },
+  {
+    "file": "screen-05.png",
+    "sha256": "448159be4685b256a82731081ace0d513fdde56ef1e26146cd648d669ebbc7c8",
+    "en": "Library PRO",
+    "ru": "Библиотека PRO"
+  },
+  {
+    "file": "screen-06.png",
+    "sha256": "ecc70a1c54474d95fa23959d678c2454f97082badce1794902069ed060dafa29",
+    "en": "Card farming",
+    "ru": "Фарм карточек"
+  },
+  {
+    "file": "screen-07.png",
+    "sha256": "ee7335e57799820227f244d8ec641814cfff999f7f83da571076428626d59903",
+    "en": "Playtime",
+    "ru": "Игровые часы"
+  },
+  {
+    "file": "screen-08.png",
+    "sha256": "c32bf1ff375bee46b49aace02b8d4cf55860bc9f9957caa3a86877977f60d65e",
+    "en": "Achievements",
+    "ru": "Достижения"
+  },
+  {
+    "file": "screen-09.png",
+    "sha256": "a190126347816189307e81ce6f161dd1632eb173834720c0eca8188551a7c985",
+    "en": "Level and badges",
+    "ru": "Уровень и значки"
+  },
+  {
+    "file": "screen-10.png",
+    "sha256": "cb5a9fa56b1bf464373f52afbeb476c3da197999ab4e88b912cc48b060a76944",
+    "en": "Accounts",
+    "ru": "Аккаунты"
+  },
+  {
+    "file": "screen-11.png",
+    "sha256": "c247ffa9aefeb586c8f1ae357d2dc3171853f91badabdc2c51bfbd8c9a9c8882",
+    "en": "Steam Cloud",
+    "ru": "Steam Cloud"
+  },
+  {
+    "file": "screen-12.png",
+    "sha256": "0d0165cd9ca413ac0ba5fad1a74451312a95f2b45b64e6f4a8e71700957bdd92",
+    "en": "Steam Workshop",
+    "ru": "Steam Workshop"
+  },
+  {
+    "file": "screen-13.png",
+    "sha256": "0fe54209a07416459b9ec969118fa091fadc877a9ca7f9480a96ec0d1d7b7d87",
+    "en": "Steam Server",
+    "ru": "Steam Server"
+  },
+  {
+    "file": "screen-14.png",
+    "sha256": "6530cbe77871671eb9e618b1e5be6267755a0444b5cf16acc59eaf69f711c6ad",
+    "en": "Finance",
+    "ru": "Финансы"
+  },
+  {
+    "file": "screen-15.png",
+    "sha256": "95ab70717e67139c799cf01438e5e2f6d211f8ba6412f74f97001c7ec1c88b83",
+    "en": "Developer Center PRO",
+    "ru": "Developer Center PRO"
+  },
+  {
+    "file": "screen-16.png",
+    "sha256": "1df45c5b5c8f95b75c7f2a998ad39c96824373bd0cfe0772c2d7b6dff58eeac6",
+    "en": "Notifications",
+    "ru": "Уведомления"
+  },
+  {
+    "file": "screen-17.png",
+    "sha256": "1a4686b0b9b5e6a30b25768724113c9cc7231866d9e4dc7990b26dde7cb894a7",
+    "en": "Settings",
+    "ru": "Настройки"
+  }
+]
