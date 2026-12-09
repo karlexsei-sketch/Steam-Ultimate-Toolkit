@@ -17,6 +17,18 @@ if(!(Test-Path -LiteralPath $installed)){throw 'Installation missing.'}
 # Verify every application file, not only the executable.
 $m=Get-Content -LiteralPath (Join-Path $payload 'release-manifest.json') -Raw | ConvertFrom-Json
 foreach($entry in $m.files){$f=Join-Path $installed $entry.path;if(!(Test-Path -LiteralPath $f) -or (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ine $entry.sha256){throw 'Installed application integrity mismatch.'}}
+# Verify legal notices survive packaging and installation, byte for byte.
+foreach($notice in @('LICENSE-NOTICE.md','THIRD_PARTY_NOTICES.md','LICENSES/IdleMaster-GPL-2.0.txt','LICENSES/SteamKit2-LGPL-2.1.txt')){
+    $source=Join-Path $PSScriptRoot $notice
+    $archived=Join-Path $payload $notice
+    $target=Join-Path (Join-Path $installed 'release-docs') $notice
+    foreach($file in @($source,$archived,$target)){
+        if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw "Missing license notice: $notice"}
+    }
+    $expected=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+    if((Get-FileHash -LiteralPath $archived -Algorithm SHA256).Hash -cne $expected -or (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -cne $expected){throw "License notice mismatch: $notice"}
+}
+Write-Host 'PASS: third-party notices and included license texts preserved in installer.'
 if(Test-Path -LiteralPath $profile){throw 'Installer created account state unexpectedly.'}
 # A sentinel in the user-data directory must survive uninstall. Never use a real profile here.
 New-Item -ItemType Directory -Path $profile -ErrorAction Stop | Out-Null

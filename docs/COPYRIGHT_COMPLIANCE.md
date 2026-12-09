@@ -1,0 +1,37 @@
+# Copyright compliance / Соблюдение авторских прав
+
+Status: public distribution not yet cleared. This review is not a legal opinion or a guarantee against DMCA claims.
+
+Project author: **karlexsei-sketch aka Pzynex**. This attribution concerns the project, not authorship of third-party code or assets. Third-party attribution remains in the source files and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+## Required before public distribution
+
+| Subject | Requirement | Status |
+| --- | --- | --- |
+| Idle Master Extended | Preserve original copyright and license notices and mark modified files. Retain the GPL-2.0 text. | Existing notices present; installer preservation test added. |
+| Combined project | Resolve GPL-2.0-only versus current top-level GPL-3.0. GPL-2.0 is a possible choice only if all applicable code and dependency rights permit it. The maintainer must authorize licensing of project-owned code. | Unresolved; no license changed. |
+| Recipients' rights | GPL distribution must allow recipients to use, modify and redistribute under the applicable license. Publicly visible source without these rights is not a substitute. | Requires owner's decision. |
+| Corresponding source | Provide the exact release's corresponding source, including required build scripts and modifications, in accordance with GPL section 3; do not rely on an unrelated repository revision. | Must be checked at publication. |
+| SteamKit2 | LGPL-2.1 obligations, exact dependency source and applicable relinking/replacement rights. | License copy included; release obligations still to verify. |
+| Steamworks.NET.MonoGame | MIT wrapper attribution and exact upstream copyright notice; the native steam_api64.dll is a separate Valve component. | Verify actual package terms, Valve redistribution authorization and GPL compatibility. |
+| Microsoft WebView2 | Verify exact SDK package and runtime license and applicable redistribution conditions. | Unresolved. |
+| Remaining direct/transitive packages | Inventory exact restored versions, preserve required copyright/license texts and verify compatibility, including bundled native binaries and self-contained .NET runtime. | Unresolved. |
+| Branding and images | Verify rights to logos, artwork, screenshots and game/store imagery; do not imply official Valve affiliation. | Review required. |
+
+The installer smoke test now checks the archive and installed copies of the existing GPL/LGPL texts and third-party notices against the source bytes. This is a packaging check, not a finding of legal compatibility.
+
+No additional permission was requested, no original code was removed, and no new distribution license is granted by this document.
+
+## Русский
+
+Автор проекта — **karlexsei-sketch aka Pzynex**. Авторство сторонних компонентов сохраняется отдельно. Для законного публичного распространения необходимо согласовать лицензию собственного кода и совместимость всего приложения с GPL-2.0, предоставить соответствующий исходный код, проверить условия Valve, Microsoft и всех фактически распространяемых зависимостей, сохранить обязательные уведомления и проверить права на изображения. GPL предусматривает право получателей распространять и изменять программу на условиях лицензии. Без этого нельзя обещать отсутствие претензий. Репозиторий до разрешения вопросов остаётся закрытым.
+
+## Primary references
+
+- [GitHub DMCA policy](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy)
+- [GNU GPL v2, sections 1–3 and 6](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+- [GNU GPL compatibility FAQ](https://www.gnu.org/licenses/gpl-faq.html#v2v3Compatibility)
+- [Idle Master Extended](https://github.com/jonas-med-ett-s/idle_master_extended)
+- [Valve guidance on open-source distribution](https://partner.steamgames.com/doc/sdk/uploading/distributing_opensource)
+- [Steamworks.NET.MonoGame package](https://www.nuget.org/packages/Steamworks.NET.MonoGame/2026.6.12)
+- [Microsoft WebView2 distribution guidance](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
