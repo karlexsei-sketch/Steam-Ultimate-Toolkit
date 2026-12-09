@@ -61,14 +61,21 @@ internal static class AuthorizedAudit409
                 await Task.Delay(1000,ct);
             }
             if(!ready||!LoginPage(core.Source)){Add(n,"login","BLOCKED","LOGIN_FORM_NOT_FOUND");return null;}
+            host.Activate();
+            web.Focus();
+            await Task.Delay(750,ct);
             // Use browser input rather than assigning React-controlled DOM values.
             // Only an empty, focused field on the confirmed first-party login page.
             foreach(var field in new[]{"u","p"}){
                 if(!LoginPage(core.Source)||await Bool(core,Challenge,ct)){Add(n,"login","BLOCKED","GUARD_OR_CHALLENGE");return null;}
                 if(!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();if(f.length!==1)return false;const e=f[0]."+field+"[0];if(e.value)return false;e.focus();return document.activeElement===e;})()",ct)){Add(n,"login","BLOCKED","INPUT_FOCUS_UNCONFIRMED");return null;}
                 if(!LoginPage(core.Source)){Add(n,"login","BLOCKED","FORM_INPUT_UNCONFIRMED");return null;}
-                await core.CallDevToolsProtocolMethodAsync("Input.insertText",JsonSerializer.Serialize(new{text=field=="u"?cred.Login:cred.Secret})).WaitAsync(TimeSpan.FromSeconds(10),ct);
-                if(!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();return f.length===1&&!!f[0]."+field+"[0].value;})()",ct)){Add(n,"login","BLOCKED","INPUT_NOT_RETAINED");return null;}
+                var value=field=="u"?cred.Login:cred.Secret;
+                if(!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();return f.length===1&&document.activeElement===f[0]."+field+"[0];})()",ct)){Add(n,"login","BLOCKED","INPUT_FOCUS_UNCONFIRMED");return null;}
+                await core.CallDevToolsProtocolMethodAsync("Input.insertText",JsonSerializer.Serialize(new{text=value})).WaitAsync(TimeSpan.FromSeconds(10),ct);
+                await Task.Delay(750,ct);
+                if(!LoginPage(core.Source)){Add(n,"login","BLOCKED","FORM_INPUT_UNCONFIRMED");return null;}
+                if(!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();return f.length===1&&f[0]."+field+"[0].value==="+JsonSerializer.Serialize(value)+";})()",ct)){Add(n,"login","BLOCKED","INPUT_NOT_RETAINED");return null;}
             }
             // Let the site's own form validation enable submission; never override disabled controls.
             until=DateTimeOffset.UtcNow.AddSeconds(20);
@@ -79,7 +86,16 @@ internal static class AuthorizedAudit409
                 if(await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();return f.length===1&&visible(f[0].b[0])&&!!f[0].u[0].value&&!!f[0].p[0].value;})()",ct)){enabled=true;break;}
                 await Task.Delay(500,ct);
             }
-            if(!enabled){Add(n,"login","BLOCKED","SUBMIT_NOT_READY");return null;}
+            if(!enabled){
+                string reason="SUBMIT_NOT_READY";
+                if(LoginPage(core.Source)){
+                    if(!await Bool(core,"(()=>{"+Form+"return valid()&&forms().length===1;})()",ct))reason="LOGIN_FORM_CHANGED";
+                    else if(!await Bool(core,"(()=>{"+Form+"return valid()&&forms().length===1&&forms()[0].u[0].value==="+JsonSerializer.Serialize(cred.Login)+";})()",ct))reason="LOGIN_TEXT_CHANGED";
+                    else if(!await Bool(core,"(()=>{"+Form+"return valid()&&forms().length===1&&forms()[0].p[0].value==="+JsonSerializer.Serialize(cred.Secret)+";})()",ct))reason="PASSWORD_TEXT_CHANGED";
+                    else reason="SITE_SUBMIT_DISABLED";
+                }
+                Add(n,"login","BLOCKED",reason);return null;
+            }
             if(!LoginPage(core.Source)||!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();if(f.length!==1||!visible(f[0].b[0])||!f[0].u[0].value||!f[0].p[0].value)return false;f[0].b[0].click();return true;})()",ct)){Add(n,"login","BLOCKED","SUBMIT_UNCONFIRMED");return null;}
             until=DateTimeOffset.UtcNow.AddSeconds(65);bool signed=false;
             while(DateTimeOffset.UtcNow<until){
@@ -159,7 +175,21 @@ internal static class AuthorizedAudit409
             await WalletCapture390.Capture(core,id,ct);
             var wallet=WalletCapture390.Read(id);
             bool fresh=wallet!=null&&wallet.At>=at;
-            Add(n,"wallet",fresh?"PASS":"BLOCKED",fresh?"WALLET_VERIFIED":"WALLET_UNCONFIRMED");
+            string reason="WALLET_UNCONFIRMED";
+            if(!fresh){
+                var source=core.Source;
+                await Browser111.RequireId(core,id,ct);
+                if(source==core.Source&&Browser111.AccountPage154(source,"store.steampowered.com")){
+                    using var shape=await Browser111.Read(core,"(()=>({label:!!(document.querySelector('#header_wallet_balance')?.innerText?.trim()||document.querySelector('.accountBalance')?.innerText?.trim()),currency:window.g_rgWalletInfo?.wallet_currency!=null}))()",ct);
+                    await Browser111.RequireId(core,id,ct);
+                    if(source==core.Source&&shape.RootElement.ValueKind==JsonValueKind.Object){
+                        bool label=shape.RootElement.TryGetProperty("label",out var l)&&l.ValueKind==JsonValueKind.True;
+                        bool currency=shape.RootElement.TryGetProperty("currency",out var c)&&c.ValueKind==JsonValueKind.True;
+                        reason=!label&&!currency?"WALLET_FIELDS_ABSENT":!label?"WALLET_BALANCE_ABSENT":!currency?"WALLET_CURRENCY_UNCONFIRMED":"WALLET_PARSE_UNCONFIRMED";
+                    }
+                }
+            }
+            Add(n,"wallet",fresh?"PASS":"BLOCKED",fresh?"WALLET_VERIFIED":reason);
         }catch(OperationCanceledException){Add(n,check,"BLOCKED","TIMEOUT");}
         catch(SteamAccessException){Add(n,check,"BLOCKED","STEAM_ACCESS");}
         catch(Exception){Add(n,check,"FAIL","RUNTIME_ERROR");}
@@ -181,7 +211,13 @@ internal static class AuthorizedAudit409
                     var a=await Login(host,1,first,ct);
                     string? b=null;
                     if(SteamLimits121.IsBlocked("store.steampowered.com"))Add(2,"login","BLOCKED","STEAM_COOLDOWN");
-                    else b=await Login(host,2,second,ct);
+                    else {
+                        await Task.Delay(1500,ct);
+                        var secondHost=new Window{Title="Private CI Steam audit",Width=1000,Height=800,ShowInTaskbar=false};
+                        secondHost.Show();
+                        try{b=await Login(secondHost,2,second,ct);}
+                        finally{secondHost.Close();host.Activate();}
+                    }
                     if(a!=null&&b!=null){
                         bool distinct=a!=b&&SteamSession126.Folder(a)!=SteamSession126.Folder(b);
                         Add(0,"isolation",distinct?"PASS":"FAIL",distinct?"DISTINCT_PROFILES":"SAME_IDENTITY_OR_PROFILE");
