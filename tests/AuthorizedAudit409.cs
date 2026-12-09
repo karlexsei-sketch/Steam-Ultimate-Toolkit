@@ -27,6 +27,7 @@ internal static class AuthorizedAudit409
         const visible=e=>shown(e)&&!e.disabled&&!e.readOnly;
         const forms=()=>[...document.forms].map(f=>({p:[...f.querySelectorAll('input[type=password]')].filter(visible),u:[...f.querySelectorAll('input[type=text],input[type=email],input:not([type])')].filter(visible),b:[...f.querySelectorAll('button[type=submit],button:not([type]),input[type=submit]')].filter(shown)})).filter(x=>x.p.length===1&&x.u.length===1&&x.b.length===1);
         """;
+    const string Challenge="(()=>!!document.querySelector('input[autocomplete=one-time-code],iframe[src*=captcha]') || /confirm your sign in|check your email|enter the code|approve.*sign.in|подтвердите вход/i.test(document.body?.innerText||''))()";
     static async Task<bool> Bool(CoreWebView2 c,string script,CancellationToken ct)
     {
         using var result=await Browser111.Read(c,script,ct);
@@ -53,10 +54,13 @@ internal static class AuthorizedAudit409
             var until=DateTimeOffset.UtcNow.AddSeconds(35);bool ready=false;
             while(DateTimeOffset.UtcNow<until){
                 ct.ThrowIfCancellationRequested();
-                if(LoginPage(core.Source)&&await Bool(core,"(()=>{"+Form+"return valid()&&forms().length===1;})()",ct)){ready=true;break;}
+                if(LoginPage(core.Source)){
+                    if(await Bool(core,Challenge,ct)){Add(n,"login","BLOCKED","GUARD_OR_CHALLENGE");return null;}
+                    if(await Bool(core,"(()=>{"+Form+"return valid()&&forms().length===1;})()",ct)){ready=true;break;}
+                }
                 await Task.Delay(1000,ct);
             }
-            if(!ready||!LoginPage(core.Source)){Add(n,"login","BLOCKED","FORM_UNCONFIRMED");return null;}
+            if(!ready||!LoginPage(core.Source)){Add(n,"login","BLOCKED","LOGIN_FORM_NOT_FOUND");return null;}
             // JSON encoding prevents script injection by credential text. Origin and form are rechecked inside script.
             var values=JsonSerializer.Serialize(new[]{cred.Login,cred.Secret});
             var script="(()=>{"+Form+"""
@@ -74,15 +78,23 @@ internal static class AuthorizedAudit409
                 return valid();
                 })()
                 """;
-            if(!await Bool(core,script,ct)){Add(n,"login","BLOCKED","FORM_UNCONFIRMED");return null;}
+            if(!await Bool(core,script,ct)){Add(n,"login","BLOCKED","FORM_INPUT_UNCONFIRMED");return null;}
             // Let the site's own form validation enable submission; never override disabled controls.
-            await Task.Delay(750,ct);
-            if(!LoginPage(core.Source)||!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();if(f.length!==1||!visible(f[0].b[0])||!f[0].u[0].value||!f[0].p[0].value)return false;f[0].b[0].click();return true;})()",ct)){Add(n,"login","BLOCKED","FORM_UNCONFIRMED");return null;}
+            until=DateTimeOffset.UtcNow.AddSeconds(20);
+            bool enabled=false;
+            while(DateTimeOffset.UtcNow<until&&LoginPage(core.Source)){
+                ct.ThrowIfCancellationRequested();
+                if(await Bool(core,Challenge,ct)){Add(n,"login","BLOCKED","GUARD_OR_CHALLENGE");return null;}
+                if(await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();return f.length===1&&visible(f[0].b[0])&&!!f[0].u[0].value&&!!f[0].p[0].value;})()",ct)){enabled=true;break;}
+                await Task.Delay(500,ct);
+            }
+            if(!enabled){Add(n,"login","BLOCKED","SUBMIT_NOT_READY");return null;}
+            if(!LoginPage(core.Source)||!await Bool(core,"(()=>{"+Form+"if(!valid())return false;const f=forms();if(f.length!==1||!visible(f[0].b[0])||!f[0].u[0].value||!f[0].p[0].value)return false;f[0].b[0].click();return true;})()",ct)){Add(n,"login","BLOCKED","SUBMIT_UNCONFIRMED");return null;}
             until=DateTimeOffset.UtcNow.AddSeconds(65);bool signed=false;
             while(DateTimeOffset.UtcNow<until){
                 ct.ThrowIfCancellationRequested();
                 if(SteamLimits121.IsBlocked("store.steampowered.com")){Add(n,"login","BLOCKED","STEAM_COOLDOWN");return null;}
-                if(LoginPage(core.Source)&&await Bool(core,"(()=>!!document.querySelector('input[autocomplete=one-time-code],iframe[src*=captcha]') || /confirm your sign in|check your email|enter the code|approve.*sign.in|подтвердите вход/i.test(document.body?.innerText||''))()",ct)){
+                if(LoginPage(core.Source)&&await Bool(core,Challenge,ct)){
                     Add(n,"login","BLOCKED","GUARD_OR_CHALLENGE");return null;
                 }
                 if(!LoginPage(core.Source)&&SteamIdentity142.Trusted(core.Source)&&await Browser111.ReadIdentity154(core,ct)!=null){signed=true;break;}
@@ -95,7 +107,7 @@ internal static class AuthorizedAudit409
             if(id==null){Add(n,"login","BLOCKED","IDENTITY_UNCONFIRMED");return null;}
             if(store!=null&&community!=null)Browser111.CheckExpected154(community,store);
             SteamSession126.Bind(id,fresh);
-            Add(n,"login",store!=null&&community!=null?"PASS":"PARTIAL",store!=null&&community!=null?"BOTH_HOSTS":"ONE_HOST");
+            Add(n,"login",store!=null&&community!=null?"PASS":"PARTIAL",store!=null&&community!=null?"BOTH_HOSTS":store!=null?"STORE_ONLY":"COMMUNITY_ONLY");
             return id;
         }catch(OperationCanceledException){Add(n,"login","BLOCKED","TIMEOUT");return null;}
         catch(SteamAccessException){Add(n,"login","BLOCKED","STEAM_ACCESS");return null;}
@@ -112,12 +124,31 @@ internal static class AuthorizedAudit409
             if(store!=null)Browser111.CheckExpected154(store,id);
             var community=await Browser111.Probe154(core,"steamcommunity.com",ct);
             if(community!=null)Browser111.CheckExpected154(community,id);
-            Add(n,check,store!=null&&community!=null?"PASS":store!=null||community!=null?"PARTIAL":"BLOCKED",store!=null&&community!=null?"BOTH_HOSTS":store!=null||community!=null?"ONE_HOST":"IDENTITY_UNCONFIRMED");
+            Add(n,check,store!=null&&community!=null?"PASS":store!=null||community!=null?"PARTIAL":"BLOCKED",store!=null&&community!=null?"BOTH_HOSTS":store!=null?"STORE_ONLY":community!=null?"COMMUNITY_ONLY":"IDENTITY_UNCONFIRMED");
             if(!read)return;
             check="library";
             if(store==null){Add(n,"library","BLOCKED","STORE_UNCONFIRMED");Add(n,"wallet","BLOCKED","STORE_UNCONFIRMED");return;}
             try{var owned=await Browser111.OwnedStore400(core,id,ct);Add(n,"library",owned.Count>0?"PASS":"BLOCKED",owned.Count>0?"OWNERSHIP_VERIFIED":"EMPTY_OR_UNCONFIRMED");}
-            catch(InvalidDataException){Add(n,"library","BLOCKED","EMPTY_OR_UNCONFIRMED");}
+            catch(InvalidDataException){
+                // A zero-length owned-app array must be read from the authenticated export,
+                // not inferred from an exception. This proves only an empty response; the
+                // production importer still rejects it, so the result stays PARTIAL.
+                var source=core.Source;
+                bool empty=false;
+                if(Browser111.Page(source,"store.steampowered.com","/dynamicstore/userdata")&&new Uri(source).Query==new Uri(SteamLibrary.BrowserExportUrl).Query){
+                    Browser111.CheckExpected154(await Browser111.CookieIdentity154(core,source,ct)??"",id);
+                    using var raw=await Browser111.Read(core,"document.querySelector('pre')?.innerText ?? document.body?.innerText ?? ''",ct);
+                    if(raw.RootElement.ValueKind==JsonValueKind.String){
+                        try{
+                            using var data=JsonDocument.Parse(raw.RootElement.GetString()??"");
+                            empty=data.RootElement.ValueKind==JsonValueKind.Object&&data.RootElement.TryGetProperty("rgOwnedApps",out var apps)&&apps.ValueKind==JsonValueKind.Array&&apps.GetArrayLength()==0;
+                        }catch(JsonException){}
+                    }
+                    Browser111.CheckExpected154(await Browser111.CookieIdentity154(core,source,ct)??"",id);
+                    empty=empty&&core.Source==source;
+                }
+                Add(n,"library",empty?"PARTIAL":"BLOCKED",empty?"EMPTY_LIBRARY_CONFIRMED":"EXPORT_UNCONFIRMED");
+            }
             catch(SteamAccessException){Add(n,"library","BLOCKED","STEAM_ACCESS");}
             catch(OperationCanceledException){Add(n,"library","BLOCKED","TIMEOUT");}
             catch(Exception){Add(n,"library","FAIL","RUNTIME_ERROR");}
