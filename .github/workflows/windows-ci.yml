@@ -51,6 +51,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python tests/update_channel404_test.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./tests/SignUpdateChannel.test.ps1
       - name: Build and isolated audit
         shell: pwsh
         run: ./Audit-Windows.ps1 -OfflineOnly -OutputDirectory "${{ runner.temp }}/scps-audit"

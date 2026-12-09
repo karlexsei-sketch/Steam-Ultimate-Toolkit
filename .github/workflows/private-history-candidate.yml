@@ -10,6 +10,8 @@ on:
       - 'docs/RELEASE_EVIDENCE.md'
       - 'CleanSource400.json'
       - 'docs/update-publisher-public.pem'
+      - 'tools/SignUpdateChannel.ps1'
+      - 'tests/SignUpdateChannel.test.ps1'
 permissions:
   contents: read
 jobs:

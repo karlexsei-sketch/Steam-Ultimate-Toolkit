@@ -20,8 +20,6 @@ $parent = [IO.Path]::GetDirectoryName($destinationPath)
 [IO.Directory]::CreateDirectory($parent) | Out-Null
 $stage = Join-Path $parent ('.scps-channel-' + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($stage) | Out-Null
-$rsa = $null
-$public = $null
 try {
     $zip = Join-Path $stage 'release.zip'
     [IO.File]::Copy($archivePath, $zip, $false)
@@ -42,22 +40,38 @@ print(json.dumps({"release": release, "archiveSha256": sha}))
     $verified = $result | ConvertFrom-Json
     $publicPem = [IO.File]::ReadAllText((Join-Path $root 'docs/update-publisher-public.pem'))
     $expected = '186FF9CA0159646BE25EDB39DB967592CC9A93686B9BF20D357D83D81BA24231'
-    $public = [Security.Cryptography.RSA]::Create()
-    $public.ImportFromPem($publicPem)
-    $fingerprint = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($public.ExportSubjectPublicKeyInfo()))
-    if ($fingerprint -cne $expected -or $public.KeySize -lt 2048) { throw 'Publisher public key mismatch.' }
-    $rsa = [Security.Cryptography.RSA]::Create()
-    $rsa.ImportFromPem([IO.File]::ReadAllText($keyPath))
-    $actual = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($rsa.ExportSubjectPublicKeyInfo()))
-    if ($actual -cne $expected) { throw 'Private key does not match the pinned publisher key.' }
-    $hashAlgorithm = [Security.Cryptography.HashAlgorithmName]::SHA256
-    $padding = [Security.Cryptography.RSASignaturePadding]::Pkcs1
-    $stream = [IO.File]::OpenRead($zip)
-    try { $signature = $rsa.SignData($stream, $hashAlgorithm, $padding) } finally { $stream.Dispose() }
-    $stream = [IO.File]::OpenRead($zip)
-    try {
-        if (!$public.VerifyData($stream, $signature, $hashAlgorithm, $padding)) { throw 'Signature verification failed.' }
-    } finally { $stream.Dispose() }
+    # C# bridge avoids PowerShell binding problems with ReadOnlySpan arguments.
+    if (-not ('SteamToolkitLocalSigner' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Security.Cryptography;
+public static class SteamToolkitLocalSigner
+{
+    static string Fingerprint(RSA rsa) => Convert.ToHexString(SHA256.HashData(rsa.ExportSubjectPublicKeyInfo()));
+    public static byte[] SignAndVerify(string archive, string publicPem, string privatePath, string expected)
+    {
+        using var pub = RSA.Create();
+        using var signer = RSA.Create();
+        pub.ImportFromPem(publicPem);
+        if (pub.KeySize < 2048 || Fingerprint(pub) != expected)
+            throw new InvalidDataException("Publisher public key mismatch.");
+        signer.ImportFromPem(File.ReadAllText(privatePath));
+        if (Fingerprint(signer) != expected)
+            throw new InvalidDataException("Private key does not match the pinned publisher key.");
+        byte[] signature;
+        using (var stream = File.OpenRead(archive))
+            signature = signer.SignData(stream, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using (var stream = File.OpenRead(archive))
+            if (!pub.VerifyData(stream, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
+                throw new InvalidDataException("Signature verification failed.");
+        return signature;
+    }
+}
+'@
+    }
+    $signature = [SteamToolkitLocalSigner]::SignAndVerify($zip, $publicPem, $keyPath, $expected)
+    $fingerprint = $expected
     if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -cne $verified.archiveSha256) { throw 'Archive changed during signing.' }
     [IO.File]::WriteAllBytes((Join-Path $stage 'release.sig'), $signature)
     [IO.File]::WriteAllText((Join-Path $stage 'public.pem'), $publicPem)
@@ -66,7 +80,5 @@ print(json.dumps({"release": release, "archiveSha256": sha}))
     [IO.Directory]::Move($stage, $destinationPath)
     [pscustomobject]@{release=$verified.release;archiveSha256=$verified.archiveSha256;publicKeyFingerprint=$fingerprint;status='SIGNED_LOCAL_NOT_UPLOADED'}
 } finally {
-    if ($null -ne $rsa) { $rsa.Dispose() }
-    if ($null -ne $public) { $public.Dispose() }
     if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 }
