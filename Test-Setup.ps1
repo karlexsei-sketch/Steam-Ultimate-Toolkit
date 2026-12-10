@@ -26,9 +26,8 @@ function Assert-Shortcut([string]$Link,[string]$Destination) {
 $legacyRoot=Join-Path $env:RUNNER_TEMP ('sut-legacy-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $legacyRoot | Out-Null
 $legacySource=Join-Path $legacyRoot 'Legacy.iss'
-$legacyLines=git show 'cf9372f1e1ff681ee71b7567cec9d24e7df0e937:installer/Setup.iss'
-if($LASTEXITCODE -ne 0 -or !$legacyLines){throw 'Cannot retrieve legacy installer source.'}
-$legacyLines | Set-Content -LiteralPath $legacySource -Encoding ascii
+$legacyFixture=Join-Path $PSScriptRoot 'tests\fixtures\Legacy-Setup-RC4.iss'
+Copy-Item -LiteralPath $legacyFixture -Destination $legacySource
 $compiler="${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 & $compiler "/DRelease=$release" "/DPayload=$payload" "/DOutputDir=$legacyRoot" $legacySource
 if($LASTEXITCODE -ne 0){throw 'Legacy setup fixture build failed.'}
