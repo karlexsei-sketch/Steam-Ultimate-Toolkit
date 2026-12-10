@@ -14,6 +14,9 @@ on:
       - 'tests/SignUpdateChannel.test.ps1'
       - 'docs/COPYRIGHT_COMPLIANCE.md'
       - 'tools/LegalWorkApplicationBaseline.json'
+      - 'tools/VerifyCompiledUpdateCandidate.py'
+      - 'tests/VerifyCompiledUpdateIntegration.ps1'
+      - 'docs/UPDATE_CHANNEL_RC4_RU.md'
 permissions:
   contents: read
 jobs:
