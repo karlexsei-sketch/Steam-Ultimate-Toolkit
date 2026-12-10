@@ -10,10 +10,24 @@ $installed=Join-Path $root $release
 if((Test-Path -LiteralPath $root) -or (Test-Path -LiteralPath $profile)){throw 'Expected empty CI profile.'}
 $payload=Join-Path $PSScriptRoot "dist\SteamCardProfitScanner-v$release-win-x64"
 $setup=Join-Path $PSScriptRoot "dist\SteamCardProfitScanner-v$release-Setup-win-x64.exe"
+$desktopLink=Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) "Steam Ultimate Toolkit $release.lnk"
+$menuLink=Join-Path ([Environment]::GetFolderPath('Programs')) "Steam Ultimate Toolkit\Steam Ultimate Toolkit $release.lnk"
+function Assert-Shortcut([string]$Link,[string]$Destination) {
+    if(!(Test-Path -LiteralPath $Link -PathType Leaf)){throw 'Application shortcut missing.'}
+    $shell=New-Object -ComObject WScript.Shell
+    $shortcut=$shell.CreateShortcut($Link)
+    if($shortcut.TargetPath -ine (Join-Path $Destination 'SteamCardProfitScanner.exe') -or $shortcut.WorkingDirectory -ine $Destination){throw 'Shortcut target or working directory mismatch.'}
+    $icon=Join-Path $Destination 'release-docs\Toolkit.ico'
+    if($shortcut.IconLocation -ine ($icon+',0')){throw "Shortcut icon mismatch."}
+    if(!(Test-Path -LiteralPath $icon -PathType Leaf) -or (Get-FileHash -LiteralPath $icon).Hash -ine (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'installer\Toolkit.ico')).Hash){throw 'Installed icon hash mismatch.'}
+}
 $p=Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -PassThru
 if(!$p.WaitForExit(120000)){ $p.Kill();throw 'Setup timeout' }
 if($p.ExitCode -ne 0){throw 'Setup failed.'}
 if(!(Test-Path -LiteralPath $installed)){throw 'Installation missing.'}
+Assert-Shortcut $desktopLink $installed
+Assert-Shortcut $menuLink $installed
+Write-Host 'PASS: default desktop and Start menu shortcuts target the installed executable and branded icon.'
 # Verify every application file, not only the executable.
 $m=Get-Content -LiteralPath (Join-Path $payload 'release-manifest.json') -Raw | ConvertFrom-Json
 foreach($entry in $m.files){$f=Join-Path $installed $entry.path;if(!(Test-Path -LiteralPath $f) -or (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ine $entry.sha256){throw 'Installed application integrity mismatch.'}}
@@ -50,6 +64,40 @@ $u=Start-Process -FilePath $uninstall[0].FullName -ArgumentList '/VERYSILENT','/
 if(!$u.WaitForExit(120000)){ $u.Kill();throw 'Uninstall timeout' }
 if($u.ExitCode -ne 0){throw 'Uninstall failed.'}
 if((Test-Path -LiteralPath (Join-Path $installed 'SteamCardProfitScanner.exe')) -or !(Test-Path -LiteralPath $sentinel)){throw 'Removal or profile preservation failed.'}
+if((Test-Path -LiteralPath $desktopLink) -or (Test-Path -LiteralPath $menuLink)){throw 'Shortcut removal failed.'}
+$custom=Join-Path $env:RUNNER_TEMP ('SUT install test '+[guid]::NewGuid().ToString('N'))
+$occupied=Join-Path $custom 'occupied'
+$destination=Join-Path $custom 'custom destination'
+New-Item -ItemType Directory -Path $occupied -Force | Out-Null
+$keep=Join-Path $occupied 'keep.txt'
+'Do not overwrite' | Set-Content -LiteralPath $keep
+$keepHash=(Get-FileHash -LiteralPath $keep).Hash
+function Invoke-TestSetup([string]$Destination) {
+    $args=@('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="'+$Destination+'"'))
+    $proc=Start-Process -FilePath $setup -ArgumentList $args -PassThru
+    if(!$proc.WaitForExit(120000)){ $proc.Kill();throw 'Custom setup timeout.' }
+    return $proc.ExitCode
+}
+if((Invoke-TestSetup $occupied) -eq 0 -or (Get-FileHash -LiteralPath $keep).Hash -ine $keepHash -or @(Get-ChildItem -LiteralPath $occupied -Force).Count -ne 1){throw 'Unsafe occupied-folder installation was not rejected.'}
+if((Invoke-TestSetup $profile) -eq 0 -or !(Test-Path -LiteralPath $sentinel)){throw 'Unsafe profile-folder installation was not rejected.'}
+New-Item -ItemType Directory -Path $destination -Force | Out-Null
+if((Invoke-TestSetup $destination) -ne 0){throw 'Installation into an empty custom directory failed.'}
+foreach($entry in $m.files){
+    $file=Join-Path $destination $entry.path
+    if(!(Test-Path -LiteralPath $file -PathType Leaf) -or (Get-FileHash -LiteralPath $file).Hash -ine $entry.sha256){throw 'Custom installed application integrity mismatch.'}
+}
+Assert-Shortcut $desktopLink $destination
+Assert-Shortcut $menuLink $destination
+$uninstaller=@(Get-ChildItem -LiteralPath $destination -File -Filter 'unins*.exe')
+if($uninstaller.Count -ne 1){throw 'Custom uninstaller missing.'}
+$u=Start-Process -FilePath $uninstaller[0].FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru
+if(!$u.WaitForExit(120000)){ $u.Kill();throw 'Custom uninstall timeout.' }
+if($u.ExitCode -ne 0 -or (Test-Path -LiteralPath (Join-Path $destination 'SteamCardProfitScanner.exe')) -or (Test-Path -LiteralPath $desktopLink) -or (Test-Path -LiteralPath $menuLink) -or !(Test-Path -LiteralPath $sentinel)){throw 'Custom uninstall or profile preservation failed.'}
+Remove-Item -LiteralPath $keep -Force
+Remove-Item -LiteralPath $occupied
+if(Test-Path -LiteralPath $destination){Remove-Item -LiteralPath $destination}
+Remove-Item -LiteralPath $custom
+Write-Host 'PASS: custom folder with spaces, empty-folder installation, desktop and Start menu icons, rejection of occupied/profile folders, uninstall and profile preservation.'
 Remove-Item -LiteralPath $sentinel -Force
 Remove-Item -LiteralPath $profile
 Write-Host 'PASS: installed payload hashes, uninstall and preservation of synthetic local state.'
