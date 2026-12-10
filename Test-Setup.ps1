@@ -21,6 +21,26 @@ function Assert-Shortcut([string]$Link,[string]$Destination) {
     if($shortcut.IconLocation -ine ($icon+',0')){throw "Shortcut icon mismatch."}
     if(!(Test-Path -LiteralPath $icon -PathType Leaf) -or (Get-FileHash -LiteralPath $icon).Hash -ine (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'installer\Toolkit.ico')).Hash){throw 'Installed icon hash mismatch.'}
 }
+# Reproduce the released legacy setup using the exact original .iss and current verified payload.
+# No Steam network requests or real account profiles.
+$legacyRoot=Join-Path $env:RUNNER_TEMP ('sut-legacy-'+[guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $legacyRoot | Out-Null
+$legacySource=Join-Path $legacyRoot 'Legacy.iss'
+$legacyLines=git show 'cf9372f1e1ff681ee71b7567cec9d24e7df0e937:installer/Setup.iss'
+if($LASTEXITCODE -ne 0 -or !$legacyLines){throw 'Cannot retrieve legacy installer source.'}
+$legacyLines | Set-Content -LiteralPath $legacySource -Encoding ascii
+$compiler="${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+& $compiler "/DRelease=$release" "/DPayload=$payload" "/DOutputDir=$legacyRoot" $legacySource
+if($LASTEXITCODE -ne 0){throw 'Legacy setup fixture build failed.'}
+$legacySetup=Join-Path $legacyRoot "SteamCardProfitScanner-v$release-Setup-win-x64.exe"
+$p=Start-Process -FilePath $legacySetup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -PassThru
+if(!$p.WaitForExit(120000)){ $p.Kill();throw 'Legacy setup timeout.' }
+if($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath (Join-Path $installed 'SteamCardProfitScanner.exe')) -or (Test-Path -LiteralPath $desktopLink)){throw 'Legacy install fixture failed.'}
+if(Test-Path -LiteralPath $profile){throw 'Legacy installer created account state unexpectedly.'}
+New-Item -ItemType Directory -Path $profile -ErrorAction Stop | Out-Null
+$sentinel=Join-Path $profile 'ci-sentinel.txt'; 'CI isolation fixture' | Set-Content -LiteralPath $sentinel
+$sentinelHash=(Get-FileHash -LiteralPath $sentinel).Hash
+Write-Host 'PASS: reproduced prior released installer with no desktop shortcut.'
 $p=Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -PassThru
 if(!$p.WaitForExit(120000)){ $p.Kill();throw 'Setup timeout' }
 if($p.ExitCode -ne 0){throw 'Setup failed.'}
@@ -54,10 +74,17 @@ foreach ($licenseRoot in @((Join-Path $payload 'LICENSES'), (Join-Path $installe
     if (!(Test-Path -LiteralPath $additional -PathType Leaf) -or (Get-FileHash -LiteralPath $additional -Algorithm SHA256).Hash -cne $additionalHash) { throw 'Additional upstream licenses missing or changed.' }
 }
 Write-Host 'PASS: additional upstream MIT and Apache notices preserved.'
-if(Test-Path -LiteralPath $profile){throw 'Installer created account state unexpectedly.'}
-# A sentinel in the user-data directory must survive uninstall. Never use a real profile here.
-New-Item -ItemType Directory -Path $profile -ErrorAction Stop | Out-Null
-$sentinel=Join-Path $profile 'ci-sentinel.txt'; 'CI isolation fixture' | Set-Content -LiteralPath $sentinel
+if(!(Test-Path -LiteralPath $sentinel) -or (Get-FileHash -LiteralPath $sentinel).Hash -ine $sentinelHash){throw 'Reinstall changed the existing profile.'}
+Write-Host 'PASS: legacy RC4 upgraded in place without uninstall; shortcuts repaired and profile preserved.'
+# A registered installation must not be silently moved to another folder.
+$moveTarget=Join-Path $legacyRoot 'different folder'
+$move=Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="'+$moveTarget+'"')) -PassThru
+if(!$move.WaitForExit(120000)){ $move.Kill();throw 'Relocation guard timeout.' }
+if($move.ExitCode -eq 0 -or (Test-Path -LiteralPath (Join-Path $moveTarget 'SteamCardProfitScanner.exe'))){throw 'Existing install was silently relocated.'}
+Assert-Shortcut $desktopLink $installed
+Assert-Shortcut $menuLink $installed
+Write-Host 'PASS: relocation guard preserves existing installation.'
+
 $uninstall=@(Get-ChildItem -LiteralPath $installed -File -Filter 'unins*.exe')
 if($uninstall.Count -ne 1){throw 'Uninstaller missing.'}
 $u=Start-Process -FilePath $uninstall[0].FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru

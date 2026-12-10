@@ -1,4 +1,4 @@
-; Graphical, version-specific per-user installer for the verified distribution.
+﻿; Graphical, version-specific per-user installer for the verified distribution.
 #ifndef Release
 #error Release must be defined
 #endif
@@ -15,7 +15,7 @@ AppVersion={#Release}
 AppPublisher=karlexsei-sketch aka Pzynex
 DefaultDirName={localappdata}\Programs\SteamCardProfitScanner\{#Release}
 DisableDirPage=no
-UsePreviousAppDir=no
+UsePreviousAppDir=yes
 UsePreviousTasks=no
 DisableProgramGroupPage=yes
 DefaultGroupName=Steam Ultimate Toolkit
@@ -37,6 +37,11 @@ DisableWelcomePage=no
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+[CustomMessages]
+english.UpgradeDifferentDir=To reinstall, select the existing installation folder: %1. To move the application, uninstall the previous copy first. Your Steam profile is retained.
+russian.UpgradeDifferentDir=Для переустановки выберите прежнюю папку: %1. Для переноса программы сначала удалите установленную копию. Профиль Steam сохранится.
+english.UpgradeUnsafe=The existing installation cannot be verified safely. Uninstall it normally before reinstalling.
+russian.UpgradeUnsafe=Не удалось безопасно проверить установленную копию. Удалите её штатным способом перед повторной установкой.
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 [Files]
@@ -86,8 +91,29 @@ begin
   else
     Result := False;
 end;
+function SafeExistingTree(Path: String): Boolean;
+var FindRec: TFindRec; Child: String;
+begin
+  Result := False;
+  if IsReparsePoint(Path) then Exit;
+  if not FindFirst(AddBackslash(Path) + '*', FindRec) then Exit;
+  try
+    repeat
+      if (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+      begin
+        Child := AddBackslash(Path) + FindRec.Name;
+        if ((FindRec.Attributes and $400) <> 0) or IsReparsePoint(Child) then Exit;
+        if (FindRec.Attributes and $10) <> 0 then
+          if not SafeExistingTree(Child) then Exit;
+      end;
+    until not FindNext(FindRec);
+    Result := True;
+  finally
+    FindClose(FindRec);
+  end;
+end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
-var Target, Drive, Walk, Parent, Profile, WindowsDir: String;
+var Target, Drive, Walk, Parent, Profile, WindowsDir, Previous, RegistryKey: String;
 begin
   Result := '';
   Target := RemoveBackslashUnlessRoot(ExpandFileName(ExpandConstant('{app}')));
@@ -119,9 +145,31 @@ begin
     if CompareText(Parent, Walk) = 0 then Break;
     Walk := Parent;
   end;
-  if RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\SteamCardProfitScanner-{#Release}_is1') then
+  RegistryKey := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\SteamCardProfitScanner-{#Release}_is1';
+  if RegKeyExists(HKCU, RegistryKey) then
   begin
-    Result := 'Uninstall the previously installed copy of this version first. Your Steam profile is retained.';
+    if not RegQueryStringValue(HKCU, RegistryKey, 'InstallLocation', Previous) then
+    begin
+      Result := ExpandConstant('{cm:UpgradeUnsafe}');
+      Exit;
+    end;
+    if Previous = '' then
+    begin
+      Result := ExpandConstant('{cm:UpgradeUnsafe}');
+      Exit;
+    end;
+    Previous := RemoveBackslashUnlessRoot(ExpandFileName(Previous));
+    if CompareText(Target, Previous) <> 0 then
+    begin
+      Result := FmtMessage(CustomMessage('UpgradeDifferentDir'), [Previous]);
+      Exit;
+    end;
+    if not DirExists(Target) or
+       not FileExists(AddBackslash(Target) + 'SteamCardProfitScanner.exe') or
+       not FileExists(AddBackslash(Target) + 'release-docs\release-manifest.json') or
+       not FileExists(AddBackslash(Target) + 'unins000.exe') or
+       not SafeExistingTree(Target) then
+      Result := ExpandConstant('{cm:UpgradeUnsafe}');
     Exit;
   end;
   if DirExists(Target) and not ExistingDirectoryIsEmpty(Target) then
