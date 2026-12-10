@@ -124,17 +124,17 @@ The navigation also exposes experimental card farming, activity/playtime and ach
 
 Actual Windows CI captures (signed-out, isolated profile).
 
-![Home](docs/assets/screenshots/en/screen-01.png)
+![Home](docs/assets/screenshots/screen-01.png)
 
-![Inventory PRO](docs/assets/screenshots/en/screen-04.png)
+![Inventory PRO](docs/assets/screenshots/screen-04.png)
 
-![Library PRO](docs/assets/screenshots/en/screen-05.png)
+![Library PRO](docs/assets/screenshots/screen-05.png)
 
-![Finance](docs/assets/screenshots/en/screen-14.png)
+![Finance](docs/assets/screenshots/screen-14.png)
 
 [**View all 17 screenshots**](docs/GALLERY.md)
 
-### Designed around local data
+## Designed around local data
 
 The installer distributes application files, not the developer's account. Steam sign-in is performed by the user. Existing local profiles remain on the computer when updating or uninstalling the app. Some modules make external requests to Steam, supported retail shops and an exchange-rate provider; see [Privacy](PRIVACY.md). A signed update channel is supported but not enabled by default. The publisher must establish a trusted signing key and a compatible HTTPS endpoint.
 

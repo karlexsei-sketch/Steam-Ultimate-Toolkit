@@ -36,51 +36,15 @@ Steam Ultimate Toolkit объединяет оценку карточек, то�
 
 Реальные снимки Windows CI (изолированный профиль, без входа в Steam).
 
-### Главная
+![Главная](docs/assets/screenshots/screen-01.png)
 
-![Главная](docs/assets/screenshots/ru/screen-01.png)
+![Инвентарь PRO](docs/assets/screenshots/screen-04.png)
 
-### Сканер карточек
+![Библиотека PRO](docs/assets/screenshots/screen-05.png)
 
-![Сканер карточек](docs/assets/screenshots/ru/screen-02.png)
+![Финансы](docs/assets/screenshots/screen-14.png)
 
-### Торговый терминал
-
-![Торговый терминал](docs/assets/screenshots/ru/screen-03.png)
-
-### Инвентарь PRO
-
-![Инвентарь PRO](docs/assets/screenshots/ru/screen-04.png)
-
-### Библиотека PRO
-
-![Библиотека PRO](docs/assets/screenshots/ru/screen-05.png)
-
-### Фарм карточек
-
-![Фарм карточек](docs/assets/screenshots/ru/screen-06.png)
-
-### Достижения
-
-![Достижения](docs/assets/screenshots/ru/screen-08.png)
-
-### Аккаунты
-
-![Аккаунты](docs/assets/screenshots/ru/screen-10.png)
-
-### Финансы
-
-![Финансы](docs/assets/screenshots/ru/screen-14.png)
-
-### Уведомления
-
-![Уведомления](docs/assets/screenshots/ru/screen-16.png)
-
-### Настройки
-
-![Настройки](docs/assets/screenshots/ru/screen-17.png)
-
-[**Смотреть все 17 скриншотов**](docs/GALLERY.ru.md)
+[**Смотреть все 17 скриншотов**](docs/GALLERY.md)
 
 ## Локальные данные и безопасность
 
