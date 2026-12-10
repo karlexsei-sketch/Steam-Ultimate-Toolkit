@@ -93,10 +93,18 @@ if($uninstaller.Count -ne 1){throw 'Custom uninstaller missing.'}
 $u=Start-Process -FilePath $uninstaller[0].FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru
 if(!$u.WaitForExit(120000)){ $u.Kill();throw 'Custom uninstall timeout.' }
 if($u.ExitCode -ne 0 -or (Test-Path -LiteralPath (Join-Path $destination 'SteamCardProfitScanner.exe')) -or (Test-Path -LiteralPath $desktopLink) -or (Test-Path -LiteralPath $menuLink) -or !(Test-Path -LiteralPath $sentinel)){throw 'Custom uninstall or profile preservation failed.'}
-Remove-Item -LiteralPath $keep -Force
-Remove-Item -LiteralPath $occupied
-if(Test-Path -LiteralPath $destination){Remove-Item -LiteralPath $destination}
-Remove-Item -LiteralPath $custom
+# Inno may remove the destination asynchronously on exit. Use literal .NET
+# operations on this unique CI fixture, not the PowerShell provider's directory removal.
+[IO.File]::Delete($keep)
+[IO.Directory]::Delete($occupied, $false)
+for($attempt=0; $attempt -lt 30 -and [IO.Directory]::Exists($destination); $attempt++){
+    try { [IO.Directory]::Delete($destination, $false) }
+    catch [IO.DirectoryNotFoundException] { break }
+    catch [IO.IOException] { Start-Sleep -Milliseconds 250 }
+    catch [UnauthorizedAccessException] { Start-Sleep -Milliseconds 250 }
+}
+if([IO.Directory]::Exists($destination)){throw 'Custom install directory still contains files or is locked after uninstall.'}
+[IO.Directory]::Delete($custom, $false)
 Write-Host 'PASS: custom folder with spaces, empty-folder installation, desktop and Start menu icons, rejection of occupied/profile folders, uninstall and profile preservation.'
 Remove-Item -LiteralPath $sentinel -Force
 Remove-Item -LiteralPath $profile
