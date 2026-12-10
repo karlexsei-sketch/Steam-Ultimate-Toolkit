@@ -93,8 +93,6 @@ Steam Ultimate Toolkit объединяет оценку карточек, то�
 
 Steam Ultimate Toolkit brings card-value estimates, market tools, library analysis and inventory management into one independent Windows desktop application. Find potential opportunities, compare prices, and keep track of your collection without juggling a dozen browser tabs.
 
-**Version 4.0.0-RC4 — release candidate.** Windows CI has successfully built the application and graphical installer, passed the offline and privacy checks, verified installation and removal on an isolated Windows runner, and captured 34 real interface screenshots (17 per language). Full live acceptance, long-term stability, licensing and a trusted update channel remain outstanding. [Verified build results](docs/RELEASE_EVIDENCE.md).
-
 ### Download and get started
 
 [**Windows downloads — GitHub Releases**](../../releases) · [**Full user guide**](USER_GUIDE.md) · [**Русская инструкция**](USER_GUIDE.ru.md)
